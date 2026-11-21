@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prank Website - Ultimate Fun Zone</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Official Supabase JS SDK v2 (supports both Publishable & Legacy Anon keys) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Smooth view transitions */
+    .view-section {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-amber-50 text-slate-900 min-h-screen overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+  <!-- ========================================================= -->
+  <!-- TOAST NOTIFICATION CONTAINER (Replaces native alert())    -->
+  <!-- ========================================================= -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 pointer-events-none max-w-sm sm:w-full ml-auto"></div>
+
+  <!-- ========================================================= -->
+  <!-- CUSTOM CONFIRMATION MODAL (Replaces native confirm())     -->
+  <!-- ========================================================= -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 text-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-start gap-4">
+        <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-white">Confirm Action</h3>
+          <p id="confirm-message" class="text-sm text-slate-300 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-3 mt-6">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+          Cancel
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-lg shadow-rose-600/25 transition">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- HIDDEN ADMIN PASSCODE MODAL (Triggered by "Contact Us")   -->
+  <!-- ========================================================= -->
+  <div id="admin-prompt-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 text-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Admin Verification</h3>
+          <p class="text-xs text-slate-400">Enter your private admin passcode</p>
+        </div>
+      </div>
+
+      <form id="admin-prompt-form" class="space-y-4">
+        <div>
+          <input
+            id="admin-prompt-input"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Admin passcode..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white font-mono uppercase tracking-widest text-sm transition"
+            required
+          />
+          <p id="admin-prompt-error" class="hidden mt-2 text-xs font-medium text-rose-400"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2.5">
+          <button id="admin-prompt-cancel" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+            Cancel
+          </button>
+          <button id="admin-prompt-submit" type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition">
+            Unlock Admin
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- EDIT VAULT MODAL (Add / Change / Replace / Delete Media)  -->
+  <!-- ========================================================= -->
+  <div id="edit-vault-modal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-800 text-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Edit Secret Code &amp; Media</h3>
+          <p class="text-xs text-slate-400">Rename code, add files, change/replace images or videos, or delete items</p>
+        </div>
+        <button id="edit-modal-close-btn" type="button" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="edit-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Secret Code
+            </label>
+            <input
+              id="edit-code-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white font-mono uppercase tracking-wider text-sm"
+            />
+          </div>
+          <div>
+            <label for="edit-title-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Vault Title
+            </label>
+            <input
+              id="edit-title-input"
+              type="text"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- Media Management Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+          <h4 class="text-sm font-bold text-slate-200">
+            Media Items (<span id="edit-media-count">0</span>)
+          </h4>
+          <label
+            for="edit-add-media-input"
+            class="cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs sm:text-sm font-semibold transition select-none"
+          >
+            + Upload More Images / Videos
+          </label>
+          <input id="edit-add-media-input" type="file" accept="image/*,video/*" multiple class="sr-only" />
+          <input id="replace-single-file-input" type="file" accept="image/*,video/*" class="sr-only" />
+        </div>
+
+        <!-- Editable Media Cards Grid -->
+        <div id="edit-media-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 sm:px-6 py-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-3">
+        <button id="edit-modal-cancel-btn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
+          Cancel
+        </button>
+        <button id="edit-modal-save-btn" type="button" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: PRANK WEBSITE DECOY FRONT PAGE                    -->
+  <!-- All decoy buttons/links do nothing. At the bottom footer: -->
+  <!--   • "About Us"   -> Secret Customer/Friend Code Portal    -->
+  <!--   • "Contact Us" -> Secret Admin Panel Verification       -->
+  <!-- ========================================================= -->
+  <div id="view-prank" class="view-section min-h-screen flex flex-col bg-gradient-to-b from-amber-50 via-yellow-50 to-orange-50 text-slate-900">
+    <!-- Top Decoy Navigation Bar (All buttons intentionally do nothing) -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-amber-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 select-none">
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-md">
+            😜
+          </span>
+          <span class="font-black tracking-tight text-lg sm:text-xl text-slate-900">
+            PRANK<span class="text-orange-500">SITE</span>
+          </span>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <button type="button" class="hover:text-orange-500 transition py-2">Home</button>
+          <button type="button" class="hover:text-orange-500 transition py-2">Top Pranks</button>
+          <button type="button" class="hover:text-orange-500 transition py-2">Soundboard</button>
+          <button type="button" class="hover:text-orange-500 transition py-2">Memes</button>
+        </nav>
+        <button type="button" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-sm font-bold shadow-sm hover:bg-orange-600 transition">
+          Try a Prank
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Prank Hero & Fake Prank Cards -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 border border-orange-200 text-orange-700 text-xs sm:text-sm font-bold uppercase tracking-wider mb-6">
+          <span>🎉</span> 100% Harmless Internet Fun
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 leading-tight">
+          PRANK WEBSITE
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+          Welcome to the ultimate prank collection! Pick a hilarious gag below to surprise your friends with fake screens, silly alerts, and classic internet jokes.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" class="px-6 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm sm:text-base shadow-lg hover:bg-slate-800 transition">
+            Launch Random Prank
+          </button>
+          <button type="button" class="px-6 py-3.5 rounded-2xl bg-white border-2 border-amber-200 text-slate-800 font-bold text-sm sm:text-base hover:border-orange-300 transition">
+            Browse 50+ Gags
+          </button>
+        </div>
+      </div>
+
+      <!-- Decoy Prank Grid (All intentionally do nothing) -->
+      <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/70 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl mb-4">📱</div>
+          <h2 class="text-lg font-extrabold text-slate-900">Fake Cracked Screen</h2>
+          <p class="text-sm text-slate-600 mt-2">Make it look like your friend's display just shattered into pieces.</p>
+          <button type="button" class="mt-5 w-full py-3 rounded-xl bg-amber-100 text-amber-900 font-bold text-sm hover:bg-amber-200 transition">
+            Activate Prank
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/70 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl mb-4">⏳</div>
+          <h2 class="text-lg font-extrabold text-slate-900">Endless 99% Update</h2>
+          <p class="text-sm text-slate-600 mt-2">Stuck on "Installing updates... 99%" forever until they notice.</p>
+          <button type="button" class="mt-5 w-full py-3 rounded-xl bg-sky-100 text-sky-900 font-bold text-sm hover:bg-sky-200 transition">
+            Activate Prank
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/70 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 flex items-center justify-center text-2xl mb-4">🔊</div>
+          <h2 class="text-lg font-extrabold text-slate-900">Fake Airhorn Blast</h2>
+          <p class="text-sm text-slate-600 mt-2">Classic comedy horn sound prank for party laughs and jump scares.</p>
+          <button type="button" class="mt-5 w-full py-3 rounded-xl bg-rose-100 text-rose-900 font-bold text-sm hover:bg-rose-200 transition">
+            Activate Prank
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/70 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl mb-4">🔋</div>
+          <h2 class="text-lg font-extrabold text-slate-900">1% Battery Freeze</h2>
+          <p class="text-sm text-slate-600 mt-2">Displays a fake low-battery pop-up that refuses to dismiss.</p>
+          <button type="button" class="mt-5 w-full py-3 rounded-xl bg-emerald-100 text-emerald-900 font-bold text-sm hover:bg-emerald-200 transition">
+            Activate Prank
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/70 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-2xl mb-4">🖱️</div>
+          <h2 class="text-lg font-extrabold text-slate-900">Runaway Button</h2>
+          <p class="text-sm text-slate-600 mt-2">A mischievous button that dodges every tap and click.</p>
+          <button type="button" class="mt-5 w-full py-3 rounded-xl bg-purple-100 text-purple-900 font-bold text-sm hover:bg-purple-200 transition">
+            Activate Prank
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/70 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center text-2xl mb-4">🤡</div>
+          <h2 class="text-lg font-extrabold text-slate-900">April Fools Generator</h2>
+          <p class="text-sm text-slate-600 mt-2">Generate silly fake breaking news headlines to send in group chats.</p>
+          <button type="button" class="mt-5 w-full py-3 rounded-xl bg-orange-100 text-orange-900 font-bold text-sm hover:bg-orange-200 transition">
+            Activate Prank
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Footer: Secret Triggers ("About Us" = Code Portal, "Contact Us" = Hidden Admin Panel) -->
+    <footer class="mt-auto bg-white border-t border-amber-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs sm:text-sm text-slate-500">
+            © 2026 PrankSite Fun Hub. Just for laughs.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-5 text-sm font-medium text-slate-600">
+            <!-- Secret Customer / Friend Code Portal Button -->
+            <button
+              id="secret-about-trigger"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl hover:text-slate-900 hover:bg-amber-50 active:scale-95 transition cursor-pointer"
+            >
+              About Us
+            </button>
+            <!-- Secret Admin Panel Button -->
+            <button
+              id="secret-contact-admin-trigger"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl hover:text-slate-900 hover:bg-amber-50 active:scale-95 transition cursor-pointer"
+            >
+              Contact Us
+            </button>
+            <!-- Decoy non-working links -->
+            <button type="button" class="px-3.5 py-2.5 rounded-xl hover:text-slate-900 transition">
+              FAQ
+            </button>
+            <button type="button" class="px-3.5 py-2.5 rounded-xl hover:text-slate-900 transition">
+              Privacy Policy
+            </button>
+            <button type="button" class="px-3.5 py-2.5 rounded-xl hover:text-slate-900 transition">
+              Terms
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: SECRET CODE PORTAL (Opened via "About Us")        -->
+  <!-- Friends paste a code here to unlock images & videos.      -->
+  <!-- ========================================================= -->
+  <div id="view-portal" class="hidden view-section min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 sm:p-6">
+    <div class="max-w-lg w-full mx-auto pt-3 flex items-center justify-between">
+      <button id="portal-back-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 text-sm font-medium transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back
+      </button>
+      <span class="text-xs font-semibold tracking-widest uppercase text-slate-500">Private Portal</span>
+    </div>
+
+    <main class="max-w-md w-full mx-auto my-auto py-8">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/50">
+        <!-- Secret backup admin trigger: tap lock icon 5 times -->
+        <div class="flex justify-center mb-6">
+          <button
+            id="secret-lock-badge"
+            type="button"
+            class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-violet-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 active:scale-95 transition select-none"
+            aria-label="Vault Lock"
+          >
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </button>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-center text-white tracking-tight">
+          Enter Access Code
+        </h1>
+        <p class="text-sm text-slate-400 text-center mt-2">
+          Paste the secret code shared with you to view private images and videos.
+        </p>
+
+        <form id="portal-code-form" class="mt-7 space-y-4">
+          <div>
+            <label for="portal-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              Secret Code
+            </label>
+            <div class="relative">
+              <input
+                id="portal-code-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Paste your code here..."
+                class="w-full px-4 py-3.5 pr-12 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white placeholder-slate-500 font-mono text-base tracking-wider uppercase transition"
+                required
+              />
+              <button
+                id="portal-clear-btn"
+                type="button"
+                class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                title="Clear"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p id="portal-error-msg" class="hidden text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2.5"></p>
+
+          <button
+            id="portal-submit-btn"
+            type="submit"
+            class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-indigo-600/25 transition"
+          >
+            Unlock Media
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <div class="text-center pb-4 text-xs text-slate-600">
+      Private Encrypted Media Portal
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: UNLOCKED MEDIA VIEWER (Friend / Code Viewer)      -->
+  <!-- ========================================================= -->
+  <div id="view-viewer" class="hidden view-section min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="viewer-back-portal-btn" type="button" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 transition shrink-0" title="Enter another code">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="viewer-title" class="text-base sm:text-lg font-bold text-white truncate">Secret Vault</h1>
+              <span id="viewer-code-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-bold"></span>
+            </div>
+            <p id="viewer-stats" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="viewer-admin-return-btn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
+            Back to Admin
+          </button>
+          <button id="viewer-panic-exit-btn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-semibold transition">
+            Lock &amp; Exit
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div id="viewer-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FULLSCREEN LIGHTBOX MODAL (Images & Videos + Touch Swipe) -->
+  <!-- ========================================================= -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[80] bg-black/95 backdrop-blur-md flex flex-col">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-white/10">
+      <div class="min-w-0">
+        <p id="lightbox-filename" class="text-sm font-semibold text-white truncate"></p>
+        <p id="lightbox-counter" class="text-xs text-slate-400"></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="lightbox-download-btn" href="#" download class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition">
+          Download
+        </a>
+        <button id="lightbox-close-btn" type="button" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="lightbox-stage" class="flex-1 relative flex items-center justify-center p-4 overflow-hidden select-none">
+      <button id="lightbox-prev-btn" type="button" class="absolute left-3 sm:left-5 z-10 p-3 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white transition" aria-label="Previous">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div id="lightbox-media-container" class="max-w-full max-h-full flex items-center justify-center"></div>
+
+      <button id="lightbox-next-btn" type="button" class="absolute right-3 sm:right-5 z-10 p-3 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white transition" aria-label="Next">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: HIDDEN ADMIN PANEL (Opened via "Contact Us")      -->
+  <!-- ========================================================= -->
+  <div id="view-admin" class="hidden view-section min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <!-- Admin Header -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg font-extrabold text-white leading-tight">Hidden Admin Panel</h1>
+              <span id="storage-mode-badge" class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
+                Local Mode
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Create secret media codes &amp; manage direct uploads</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="admin-goto-portal-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm font-semibold transition">
+            Code Portal
+          </button>
+          <button id="admin-stealth-exit-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-rose-600/20 transition">
+            Exit to Prank Site
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 pb-3 overflow-x-auto">
+        <button data-admin-tab="create" type="button" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white">
+          + Create Secret Code
+        </button>
+        <button data-admin-tab="manage" type="button" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-slate-400 hover:text-white">
+          Saved Codes (<span id="admin-vault-count">0</span>)
+        </button>
+        <button data-admin-tab="settings" type="button" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-slate-400 hover:text-white">
+          Admin Settings
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- ===================================================== -->
+      <!-- ADMIN TAB 1: CREATE NEW CODE & DIRECT MEDIA UPLOAD    -->
+      <!-- ===================================================== -->
+      <section id="admin-tab-create" class="space-y-6">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl">
+          <h2 class="text-xl font-bold text-white">Create a New Media Code</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Upload a single image, multiple images, or videos directly from your phone or computer and lock them behind a secret code.
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Secret Code Field -->
+            <div>
+              <label for="create-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                Secret Code *
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="create-code-input"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. SECRET-2026"
+                  class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white font-mono uppercase tracking-wider text-sm"
+                />
+                <button
+                  id="generate-code-btn"
+                  type="button"
+                  class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-indigo-300 text-xs sm:text-sm font-semibold whitespace-nowrap transition"
+                >
+                  Auto Generate
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Label / Title -->
+            <div>
+              <label for="create-title-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                Vault Title (Optional)
+              </label>
+              <input
+                id="create-title-input"
+                type="text"
+                placeholder="e.g. Private Party Clips"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Direct File Upload Area (Strictly Device Upload - No Links) -->
+          <div class="mt-6">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              Direct Upload Images &amp; Videos *
+            </span>
+            <!-- File inputs kept outside dropzone & using sr-only so mobile pickers open reliably -->
+            <input id="create-file-input" type="file" accept="image/*,video/*" multiple class="sr-only" />
+            <input id="create-image-only-input" type="file" accept="image/*" multiple class="sr-only" />
+            <input id="create-video-only-input" type="file" accept="video/*" multiple class="sr-only" />
+
+            <div
+              id="create-dropzone"
+              class="relative border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-950/70 rounded-3xl p-6 sm:p-10 text-center transition"
+            >
+              <label for="create-file-input" class="block cursor-pointer select-none">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center mb-4">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                </div>
+                <p class="text-base font-bold text-white">Tap to upload images or videos</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                  Choose 1 or multiple photos &amp; videos directly from your gallery or files
+                </p>
+              </label>
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <label
+                  for="create-image-only-input"
+                  class="cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs sm:text-sm font-semibold transition select-none"
+                >
+                  + Upload Images
+                </label>
+                <label
+                  for="create-video-only-input"
+                  class="cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-300 text-xs sm:text-sm font-semibold transition select-none"
+                >
+                  + Upload Videos
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Staged Files Preview Grid -->
+          <div id="staged-files-wrapper" class="hidden mt-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-200">
+                Selected Files (<span id="staged-count">0</span>)
+              </h3>
+              <button id="clear-staged-btn" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300">
+                Clear All
+              </button>
+            </div>
+            <div id="staged-files-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+          </div>
+
+          <!-- Save Button -->
+          <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+            <button
+              id="save-vault-btn"
+              type="button"
+              class="px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition"
+            >
+              Create Secret Code &amp; Save
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ADMIN TAB 2: MANAGE EXISTING CODES                    -->
+      <!-- ===================================================== -->
+      <section id="admin-tab-manage" class="hidden space-y-5">
+        <div id="vaults-empty-state" class="hidden bg-slate-900/70 border border-slate-800 rounded-3xl p-10 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">No Secret Codes Yet</h3>
+          <p class="text-sm text-slate-400 mt-1">Upload images or videos to create your first shareable code.</p>
+          <button id="empty-create-btn" type="button" class="mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+            + Create First Code
+          </button>
+        </div>
+
+        <div id="vaults-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- ADMIN TAB 3: SETTINGS & CLOUD CONNECTION TESTER       -->
+      <!-- ===================================================== -->
+      <section id="admin-tab-settings" class="hidden max-w-xl space-y-6">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-white">Hidden Admin Passcode</h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Use this passcode after tapping <span class="text-white font-semibold">"Contact Us"</span> in the bottom footer to unlock your Admin Panel.
+            </p>
+          </div>
+
+          <form id="admin-pin-form" class="space-y-4">
+            <div>
+              <label for="current-admin-pin-display" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                Current Admin Passcode
+              </label>
+              <input
+                id="current-admin-pin-display"
+                type="text"
+                readonly
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950/60 border border-slate-800 text-indigo-300 font-mono text-sm tracking-widest"
+              />
+            </div>
+
+            <div>
+              <label for="new-admin-pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                New Admin Passcode
+              </label>
+              <input
+                id="new-admin-pin-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Enter new secret admin passcode"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-white font-mono uppercase tracking-wider text-sm"
+                required
+              />
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+              Update Admin Passcode
+            </button>
+          </form>
+
+          <!-- Cloud Sync Status & Diagnostics -->
+          <div class="pt-5 border-t border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white">Supabase Cloud Storage Status</h3>
+            <p id="settings-storage-status" class="text-xs text-indigo-300 leading-relaxed"></p>
+            <button
+              id="test-cloud-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+            >
+              Test Supabase Cloud Connection
+            </button>
+            <p id="test-cloud-result" class="hidden text-xs leading-relaxed rounded-xl px-3.5 py-2.5 border"></p>
+          </div>
+
+          <div class="pt-5 border-t border-slate-800 text-xs text-slate-400 leading-relaxed space-y-1.5">
+            <p class="font-semibold text-slate-300">Secret Navigation Summary:</p>
+            <p>• <span class="text-white font-semibold">About Us</span> (bottom footer) → Customer / Friend Code Portal</p>
+            <p>• <span class="text-white font-semibold">Contact Us</span> (bottom footer) → Hidden Admin Panel</p>
+            <p>• All other buttons on the Prank Website do nothing.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT (Local IndexedDB + Supabase Cloud) -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------
+       * 0. SUPABASE CLOUD CONFIG (CONNECTED)
+       * ------------------------------------------------------- */
+      const CLOUD_CONFIG = {
+        supabaseUrl: 'https://yskkteesczczmztwsyjk.supabase.co',
+        supabasePublishableKey: 'sb_publishable_SZqa16w6_W3lu_-ZGjRvbg_H2gMqD5M',
+        bucketName: 'vault-media',
+      };
+
+      /* -------------------------------------------------------
+       * 1. LOCAL INDEXEDDB ENGINE (Works offline / preview mode)
+       * ------------------------------------------------------- */
+      const DB_NAME = 'PrankSecretMediaVaultDB';
+      const DB_VERSION = 1;
+      const STORE_VAULTS = 'vaults';
+      const STORE_SETTINGS = 'settings';
+      const DEFAULT_ADMIN_PIN = 'ADMIN123';
+
+      const VaultDB = {
+        db: null,
+
+        open() {
+          return new Promise((resolve, reject) => {
+            if (this.db) return resolve(this.db);
+            try {
+              const request = indexedDB.open(DB_NAME, DB_VERSION);
+              request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains(STORE_VAULTS)) {
+                  db.createObjectStore(STORE_VAULTS, { keyPath: 'code' });
+                }
+                if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
+                  db.createObjectStore(STORE_SETTINGS, { keyPath: 'key' });
+                }
+              };
+              request.onsuccess = (event) => {
+                this.db = event.target.result;
+                resolve(this.db);
+              };
+              request.onerror = (event) => {
+                reject(event.target.error || new Error('Failed to open browser storage.'));
+              };
+            } catch (err) {
+              reject(err);
+            }
+          });
+        },
+
+        async getAdminPin() {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_SETTINGS, 'readonly');
+            const req = tx.objectStore(STORE_SETTINGS).get('adminPin');
+            req.onsuccess = () => resolve(req.result ? req.result.value : DEFAULT_ADMIN_PIN);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async setAdminPin(newPin) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_SETTINGS, 'readwrite');
+            tx.objectStore(STORE_SETTINGS).put({ key: 'adminPin', value: normalizeCode(newPin) });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+
+        async getVault(code) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_VAULTS, 'readonly');
+            const req = tx.objectStore(STORE_VAULTS).get(normalizeCode(code));
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async getAllVaults() {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_VAULTS, 'readonly');
+            const req = tx.objectStore(STORE_VAULTS).getAll();
+            req.onsuccess = () => {
+              const list = req.result || [];
+              list.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+              resolve(list);
+            };
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async saveVault(vault) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_VAULTS, 'readwrite');
+            tx.objectStore(STORE_VAULTS).put(vault);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+
+        async deleteVault(code) {
+          const db = await this.open();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_VAULTS, 'readwrite');
+            tx.objectStore(STORE_VAULTS).delete(normalizeCode(code));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+      };
+
+      /* -------------------------------------------------------
+       * 2. UNIFIED STORAGE SERVICE (LOCAL OR SUPABASE CLOUD)
+       * Uses the official @supabase/supabase-js v2 client so
+       * both new sb_publishable_ keys and legacy anon keys work.
+       * ------------------------------------------------------- */
+      const StorageService = {
+        _client: null,
+
+        isCloudEnabled() {
+          return Boolean(
+            CLOUD_CONFIG.supabaseUrl &&
+            CLOUD_CONFIG.supabaseUrl.trim() &&
+            CLOUD_CONFIG.supabasePublishableKey &&
+            CLOUD_CONFIG.supabasePublishableKey.trim()
+          );
+        },
+
+        getClient() {
+          if (!this.isCloudEnabled()) return null;
+          if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+            throw new Error('Supabase library failed to load. Check your internet connection.');
+          }
+          if (!this._client) {
+            this._client = window.supabase.createClient(
+              CLOUD_CONFIG.supabaseUrl.trim().replace(/\/+$/, ''),
+              CLOUD_CONFIG.supabasePublishableKey.trim()
+            );
+          }
+          return this._client;
+        },
+
+        async _uploadCloudFile(item, vaultCode) {
+          const client = this.getClient();
+          const bucket = CLOUD_CONFIG.bucketName || 'vault-media';
+          const file = item.blob;
+          const cleanExt = (item.name && item.name.includes('.'))
+            ? item.name.split('.').pop().replace(/[^a-zA-Z0-9]/g, '').slice(0, 8)
+            : (item.mediaType === 'video' ? 'mp4' : 'jpg');
+          const safeCode = normalizeCode(vaultCode).replace(/[^A-Z0-9_-]/g, '') || 'VAULT';
+          const storagePath = `${safeCode}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${cleanExt}`;
+
+          const { error } = await client.storage.from(bucket).upload(storagePath, file, {
+            contentType: item.mimeType || file.type || 'application/octet-stream',
+            upsert: true,
+          });
+          if (error) {
+            throw new Error(`Upload failed (${item.name}): ${error.message}`);
+          }
+
+          const { data: pubData } = client.storage.from(bucket).getPublicUrl(storagePath);
+          return {
+            id: item.id,
+            name: item.name,
+            mediaType: item.mediaType,
+            mimeType: item.mimeType,
+            size: item.size,
+            storagePath,
+            publicUrl: pubData.publicUrl,
+          };
+        },
+
+        async _deleteCloudFiles(paths) {
+          const validPaths = (paths || []).filter(Boolean);
+          if (!validPaths.length) return;
+          try {
+            const client = this.getClient();
+            const bucket = CLOUD_CONFIG.bucketName || 'vault-media';
+            await client.storage.from(bucket).remove(validPaths);
+          } catch (err) {
+            console.warn('Cloud file cleanup warning:', err);
+          }
+        },
+
+        _mapCloudVault(row) {
+          if (!row) return null;
+          return {
+            code: row.code,
+            title: row.title || '',
+            items: Array.isArray(row.items) ? row.items : [],
+            createdAt: Number(row.created_at) || Date.now(),
+            updatedAt: Number(row.updated_at) || Date.now(),
+          };
+        },
+
+        async getAdminPin() {
+          if (!this.isCloudEnabled()) return VaultDB.getAdminPin();
+          const client = this.getClient();
+          const { data, error } = await client
+            .from('settings')
+            .select('value')
+            .eq('key', 'adminPin')
+            .maybeSingle();
+          if (error) throw new Error(`Cloud error: ${error.message}`);
+          return data && data.value ? data.value : DEFAULT_ADMIN_PIN;
+        },
+
+        async setAdminPin(newPin) {
+          const normalized = normalizeCode(newPin);
+          if (!this.isCloudEnabled()) return VaultDB.setAdminPin(normalized);
+          const client = this.getClient();
+          const { error } = await client
+            .from('settings')
+            .upsert({ key: 'adminPin', value: normalized }, { onConflict: 'key' });
+          if (error) throw new Error(`Cloud error: ${error.message}`);
+        },
+
+        async getVault(code) {
+          const normalized = normalizeCode(code);
+          if (!this.isCloudEnabled()) return VaultDB.getVault(normalized);
+          const client = this.getClient();
+          const { data, error } = await client
+            .from('vaults')
+            .select('*')
+            .eq('code', normalized)
+            .maybeSingle();
+          if (error) throw new Error(`Cloud error: ${error.message}`);
+          return this._mapCloudVault(data);
+        },
+
+        async getAllVaults() {
+          if (!this.isCloudEnabled()) return VaultDB.getAllVaults();
+          const client = this.getClient();
+          const { data, error } = await client
+            .from('vaults')
+            .select('*')
+            .order('updated_at', { ascending: false });
+          if (error) throw new Error(`Cloud error: ${error.message}`);
+          return (data || []).map((row) => this._mapCloudVault(row));
+        },
+
+        async saveVault(vault, previousItems = []) {
+          if (!this.isCloudEnabled()) return VaultDB.saveVault(vault);
+          const client = this.getClient();
+
+          // Upload newly selected local files to Supabase Storage
+          const finalItems = [];
+          for (const item of vault.items || []) {
+            if (item.blob) {
+              const uploaded = await this._uploadCloudFile(item, vault.code);
+              finalItems.push(uploaded);
+            } else {
+              finalItems.push({
+                id: item.id,
+                name: item.name,
+                mediaType: item.mediaType,
+                mimeType: item.mimeType,
+                size: item.size,
+                storagePath: item.storagePath,
+                publicUrl: item.publicUrl,
+              });
+            }
+          }
+
+          // Save vault record in Supabase DB
+          const { error } = await client.from('vaults').upsert(
+            {
+              code: normalizeCode(vault.code),
+              title: vault.title,
+              items: finalItems,
+              created_at: vault.createdAt,
+              updated_at: vault.updatedAt,
+            },
+            { onConflict: 'code' }
+          );
+          if (error) throw new Error(`Could not save vault: ${error.message}`);
+
+          // Clean up any removed or replaced files from Supabase Storage
+          const keptPaths = new Set(finalItems.map((i) => i.storagePath).filter(Boolean));
+          const removedPaths = (previousItems || [])
+            .map((i) => i.storagePath)
+            .filter((p) => p && !keptPaths.has(p));
+          if (removedPaths.length) {
+            await this._deleteCloudFiles(removedPaths);
+          }
+        },
+
+        async deleteVault(code, itemsToDelete = [], keepCloudFiles = false) {
+          const normalized = normalizeCode(code);
+          if (!this.isCloudEnabled()) return VaultDB.deleteVault(normalized);
+          const client = this.getClient();
+          const { error } = await client.from('vaults').delete().eq('code', normalized);
+          if (error) throw new Error(`Could not delete vault: ${error.message}`);
+
+          if (!keepCloudFiles && itemsToDelete.length) {
+            const paths = itemsToDelete.map((i) => i.storagePath).filter(Boolean);
+            await this._deleteCloudFiles(paths);
+          }
+        },
+
+        /** Verifies Supabase database tables and storage bucket */
+        async testConnection() {
+          if (!this.isCloudEnabled()) {
+            return {
+              ok: false,
+              message: 'CLOUD_CONFIG is still blank. Paste your Supabase URL and Publishable Key in index.html first.',
+            };
+          }
+          const client = this.getClient();
+          const bucket = CLOUD_CONFIG.bucketName || 'vault-media';
+
+          const vCheck = await client.from('vaults').select('code').limit(1);
+          if (vCheck.error) {
+            return { ok: false, message: `Table "vaults" check failed: ${vCheck.error.message}` };
+          }
+          const sCheck = await client.from('settings').select('key').limit(1);
+          if (sCheck.error) {
+            return { ok: false, message: `Table "settings" check failed: ${sCheck.error.message}` };
+          }
+          const bCheck = await client.storage.from(bucket).list('', { limit: 1 });
+          if (bCheck.error) {
+            return { ok: false, message: `Storage bucket "${bucket}" check failed: ${bCheck.error.message}` };
+          }
+          return {
+            ok: true,
+            message: 'Success! Your Supabase database tables and "vault-media" storage bucket are fully connected and ready.',
+          };
+        },
+      };
+
+      /* -------------------------------------------------------
+       * 3. APPLICATION STATE & OBJECT URL MEMORY TRACKER
+       * ------------------------------------------------------- */
+      const state = {
+        currentView: 'prank',
+        adminUnlocked: false,
+        openedViewerFromAdmin: false,
+        stagedItems: [],
+        activeViewerVault: null,
+        lightboxIndex: 0,
+        editingVaultOriginalCode: null,
+        editingOriginalItems: [],
+        editingItems: [],
+        replacingItemId: null,
+        lockTapCount: 0,
+        lockTapTimer: null,
+        urlBuckets: {
+          staged: [],
+          manage: [],
+          viewer: [],
+          edit: [],
+          lightbox: [],
+        },
+      };
+
+      function createTrackedUrl(bucket, blob) {
+        const url = URL.createObjectURL(blob);
+        state.urlBuckets[bucket].push(url);
+        return url;
+      }
+
+      function getMediaUrl(bucket, item) {
+        if (item.blob) return createTrackedUrl(bucket, item.blob);
+        return item.publicUrl || '';
+      }
+
+      function revokeBucket(bucket) {
+        if (!state.urlBuckets[bucket]) return;
+        state.urlBuckets[bucket].forEach((url) => URL.revokeObjectURL(url));
+        state.urlBuckets[bucket] = [];
+      }
+
+      /* -------------------------------------------------------
+       * 4. UTILITY HELPERS
+       * ------------------------------------------------------- */
+      function normalizeCode(str) {
+        return String(str || '').trim().toUpperCase().replace(/\s+/g, '');
+      }
+
+      function generateId() {
+        return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function generateRandomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let part = '';
+        for (let i = 0; i < 6; i++) {
+          part += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return 'SEC-' + part;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+      }
+
+      function formatDate(timestamp) {
+        try {
+          return new Date(timestamp).toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          });
+        } catch {
+          return '';
+        }
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+      }
+
+      /** Safe clipboard copy compatible with iframes and mobile browsers */
+      function copyTextToClipboard(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast(`Copied code: ${text}`, 'success');
+          } else {
+            showToast('Could not copy automatically. Please copy manually.', 'error');
+          }
+        } catch {
+          showToast('Copy failed. Please copy the code manually.', 'error');
+        }
+      }
+
+      /** Custom toast notification (replaces native alert()) */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+          error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+          info: 'bg-slate-900/95 border-indigo-500/40 text-slate-100',
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-sm font-medium flex items-center justify-between gap-3 transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      /** Custom confirmation modal (replaces native confirm()) */
+      function showConfirm({ title, message, confirmLabel = 'Delete' }) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById('confirm-modal');
+          const titleEl = document.getElementById('confirm-title');
+          const msgEl = document.getElementById('confirm-message');
+          const okBtn = document.getElementById('confirm-ok-btn');
+          const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+          titleEl.textContent = title;
+          msgEl.textContent = message;
+          okBtn.textContent = confirmLabel;
+          modal.classList.remove('hidden');
+
+          const cleanup = (result) => {
+            modal.classList.add('hidden');
+            okBtn.onclick = null;
+            cancelBtn.onclick = null;
+            resolve(result);
+          };
+
+          okBtn.onclick = () => cleanup(true);
+          cancelBtn.onclick = () => cleanup(false);
+        });
+      }
+
+      function filesToMediaItems(fileList) {
+        const validItems = [];
+        let skipped = 0;
+
+        const imageExts = /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg|avif|jfif)$/i;
+        const videoExts = /\.(mp4|mov|webm|mkv|avi|m4v|3gp|ogv)$/i;
+
+        Array.from(fileList || []).forEach((file) => {
+          const mime = (file.type || '').toLowerCase();
+          const name = file.name || '';
+          const isImage = mime.startsWith('image/') || (!mime && imageExts.test(name)) || imageExts.test(name);
+          const isVideo = mime.startsWith('video/') || (!mime && videoExts.test(name)) || (!isImage && videoExts.test(name));
+
+          if (!isImage && !isVideo) {
+            skipped++;
+            return;
+          }
+
+          const resolvedMime = mime || (isVideo ? 'video/mp4' : 'image/jpeg');
+          // Create a detached Blob slice so resetting input.value never breaks mobile file references
+          const safeBlob = typeof file.slice === 'function'
+            ? file.slice(0, file.size, resolvedMime)
+            : file;
+
+          validItems.push({
+            id: generateId(),
+            name: name || (isVideo ? 'video.mp4' : 'image.jpg'),
+            mediaType: isVideo ? 'video' : 'image',
+            mimeType: resolvedMime,
+            size: file.size || safeBlob.size || 0,
+            blob: safeBlob,
+          });
+        });
+
+        if (skipped > 0) {
+          showToast(`Skipped ${skipped} unsupported file(s). Only images & videos are allowed.`, 'error');
+        }
+        return validItems;
+      }
+
+      /* -------------------------------------------------------
+       * 5. VIEW SWITCHING & NAVIGATION
+       * ------------------------------------------------------- */
+      function switchView(viewName) {
+        const views = {
+          prank: document.getElementById('view-prank'),
+          portal: document.getElementById('view-portal'),
+          viewer: document.getElementById('view-viewer'),
+          admin: document.getElementById('view-admin'),
+        };
+
+        Object.keys(views).forEach((key) => {
+          views[key].classList.toggle('hidden', key !== viewName);
+        });
+
+        if (viewName === 'prank') {
+          state.adminUnlocked = false;
+          state.activeViewerVault = null;
+          state.openedViewerFromAdmin = false;
+          revokeBucket('viewer');
+          revokeBucket('lightbox');
+          closeLightbox();
+          document.body.className = 'bg-amber-50 text-slate-900 min-h-screen overflow-x-hidden selection:bg-indigo-500 selection:text-white';
+          document.title = 'Prank Website - Ultimate Fun Zone';
+        } else {
+          document.body.className = 'bg-slate-950 text-slate-100 min-h-screen overflow-x-hidden selection:bg-indigo-500 selection:text-white';
+          document.title = viewName === 'admin' ? 'Vault Console' : 'Access Portal';
+        }
+
+        state.currentView = viewName;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      /* -------------------------------------------------------
+       * 6. SECRET FOOTER TRIGGERS & PORTAL LOGIC
+       *   • "About Us"   -> Opens Customer/Friend Code Portal
+       *   • "Contact Us" -> Opens Hidden Admin Verification
+       * ------------------------------------------------------- */
+      const portalCodeInput = document.getElementById('portal-code-input');
+      const portalClearBtn = document.getElementById('portal-clear-btn');
+      const portalErrorMsg = document.getElementById('portal-error-msg');
+      const portalSubmitBtn = document.getElementById('portal-submit-btn');
+
+      // Footer "About Us" -> Opens Customer / Friend Secret Code Portal
+      document.getElementById('secret-about-trigger').addEventListener('click', () => {
+        portalCodeInput.value = '';
+        portalClearBtn.classList.add('hidden');
+        portalErrorMsg.classList.add('hidden');
+        switchView('portal');
+        setTimeout(() => portalCodeInput.focus(), 80);
+      });
+
+      // Footer "Contact Us" -> Opens Hidden Admin Verification Modal
+      document.getElementById('secret-contact-admin-trigger').addEventListener('click', () => {
+        openAdminPromptModal();
+      });
+
+      document.getElementById('portal-back-btn').addEventListener('click', () => {
+        switchView('prank');
+      });
+
+      portalCodeInput.addEventListener('input', () => {
+        portalClearBtn.classList.toggle('hidden', portalCodeInput.value.length === 0);
+        portalErrorMsg.classList.add('hidden');
+      });
+
+      portalClearBtn.addEventListener('click', () => {
+        portalCodeInput.value = '';
+        portalClearBtn.classList.add('hidden');
+        portalErrorMsg.classList.add('hidden');
+        portalCodeInput.focus();
+      });
+
+      // Submit Code in Customer Portal
+      document.getElementById('portal-code-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const enteredCode = normalizeCode(portalCodeInput.value);
+        if (!enteredCode) return;
+
+        portalSubmitBtn.disabled = true;
+        portalSubmitBtn.textContent = 'Checking...';
+        portalErrorMsg.classList.add('hidden');
+
+        try {
+          const adminPin = await StorageService.getAdminPin();
+
+          // Optional convenience: entering Admin Passcode here also unlocks Admin Panel
+          if (enteredCode === normalizeCode(adminPin)) {
+            portalCodeInput.value = '';
+            portalClearBtn.classList.add('hidden');
+            await openAdminPanel();
+            return;
+          }
+
+          const vault = await StorageService.getVault(enteredCode);
+          if (!vault) {
+            portalErrorMsg.textContent = 'Invalid code. Please check the code and try again.';
+            portalErrorMsg.classList.remove('hidden');
+            return;
+          }
+
+          portalCodeInput.value = '';
+          portalClearBtn.classList.add('hidden');
+          openMediaViewer(vault, false);
+        } catch (err) {
+          console.error(err);
+          portalErrorMsg.textContent = err.message || 'Unable to verify code. Please check your connection.';
+          portalErrorMsg.classList.remove('hidden');
+        } finally {
+          portalSubmitBtn.disabled = false;
+          portalSubmitBtn.textContent = 'Unlock Media';
+        }
+      });
+
+      // Backup trigger: 5 quick taps on Lock Icon in Code Portal
+      document.getElementById('secret-lock-badge').addEventListener('click', () => {
+        state.lockTapCount++;
+        clearTimeout(state.lockTapTimer);
+        if (state.lockTapCount >= 5) {
+          state.lockTapCount = 0;
+          openAdminPromptModal();
+        } else {
+          state.lockTapTimer = setTimeout(() => {
+            state.lockTapCount = 0;
+          }, 1500);
+        }
+      });
+
+      // Hidden Admin Verification Modal Controls
+      function openAdminPromptModal() {
+        const modal = document.getElementById('admin-prompt-modal');
+        const input = document.getElementById('admin-prompt-input');
+        const errEl = document.getElementById('admin-prompt-error');
+        input.value = '';
+        errEl.classList.add('hidden');
+        modal.classList.remove('hidden');
+        setTimeout(() => input.focus(), 60);
+      }
+
+      document.getElementById('admin-prompt-cancel').addEventListener('click', () => {
+        document.getElementById('admin-prompt-modal').classList.add('hidden');
+      });
+
+      document.getElementById('admin-prompt-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('admin-prompt-input');
+        const errEl = document.getElementById('admin-prompt-error');
+        const submitBtn = document.getElementById('admin-prompt-submit');
+        const entered = normalizeCode(input.value);
+        if (!entered) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Checking...';
+        errEl.classList.add('hidden');
+
+        try {
+          const adminPin = await StorageService.getAdminPin();
+          if (entered === normalizeCode(adminPin)) {
+            document.getElementById('admin-prompt-modal').classList.add('hidden');
+            await openAdminPanel();
+          } else {
+            errEl.textContent = 'Incorrect admin passcode.';
+            errEl.classList.remove('hidden');
+            input.value = '';
+            input.focus();
+          }
+        } catch (err) {
+          console.error(err);
+          errEl.textContent = err.message || 'Failed to verify passcode.';
+          errEl.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Unlock Admin';
+        }
+      });
+
+      /* -------------------------------------------------------
+       * 7. MEDIA VIEWER & LIGHTBOX (Images & Videos)
+       * ------------------------------------------------------- */
+      function openMediaViewer(vault, fromAdmin = false) {
+        state.activeViewerVault = vault;
+        state.openedViewerFromAdmin = fromAdmin;
+        revokeBucket('viewer');
+
+        const titleEl = document.getElementById('viewer-title');
+        const codeBadge = document.getElementById('viewer-code-badge');
+        const statsEl = document.getElementById('viewer-stats');
+        const adminReturnBtn = document.getElementById('viewer-admin-return-btn');
+        const grid = document.getElementById('viewer-grid');
+
+        const items = vault.items || [];
+        const imgCount = items.filter((i) => i.mediaType === 'image').length;
+        const vidCount = items.filter((i) => i.mediaType === 'video').length;
+
+        titleEl.textContent = vault.title || 'Private Collection';
+        codeBadge.textContent = vault.code;
+        statsEl.textContent = `${imgCount} Image${imgCount === 1 ? '' : 's'} • ${vidCount} Video${vidCount === 1 ? '' : 's'}`;
+        adminReturnBtn.classList.toggle('hidden', !fromAdmin);
+
+        grid.innerHTML = '';
+
+        if (items.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-slate-900/70 border border-slate-800 rounded-3xl p-10 text-center text-slate-400">
+              No media items are currently inside this secret code.
+            </div>
+          `;
+        } else {
+          items.forEach((item, index) => {
+            const url = getMediaUrl('viewer', item);
+            const card = document.createElement('div');
+            card.className = 'group bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-lg hover:border-indigo-500/40 transition';
+
+            if (item.mediaType === 'image') {
+              card.innerHTML = `
+                <button type="button" class="img-thumb-btn relative aspect-[4/3] w-full bg-slate-950 overflow-hidden cursor-pointer focus:outline-none">
+                  <img src="${url}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" loading="lazy" />
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-sm text-[11px] font-bold text-white uppercase tracking-wider">Image</span>
+                </button>
+                <div class="p-3.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-200 truncate">${escapeHtml(item.name)}</p>
+                    <p class="text-xs text-slate-500">${formatBytes(item.size)}</p>
+                  </div>
+                  <button type="button" class="open-full-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-semibold transition shrink-0">
+                    View
+                  </button>
+                </div>
+              `;
+              card.querySelector('.img-thumb-btn').addEventListener('click', () => openLightbox(index));
+              card.querySelector('.open-full-btn').addEventListener('click', () => openLightbox(index));
+            } else {
+              card.innerHTML = `
+                <div class="relative aspect-[4/3] w-full bg-black overflow-hidden">
+                  <video src="${url}" controls playsinline preload="metadata" class="w-full h-full object-contain bg-black"></video>
+                  <span class="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-violet-600/85 backdrop-blur-sm text-[11px] font-bold text-white uppercase tracking-wider">Video</span>
+                </div>
+                <div class="p-3.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-200 truncate">${escapeHtml(item.name)}</p>
+                    <p class="text-xs text-slate-500">${formatBytes(item.size)}</p>
+                  </div>
+                  <button type="button" class="open-full-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-semibold transition shrink-0">
+                    Fullscreen
+                  </button>
+                </div>
+              `;
+              card.querySelector('.open-full-btn').addEventListener('click', () => openLightbox(index));
+            }
+
+            grid.appendChild(card);
+          });
+        }
+
+        switchView('viewer');
+      }
+
+      document.getElementById('viewer-back-portal-btn').addEventListener('click', () => {
+        revokeBucket('viewer');
+        switchView('portal');
+      });
+
+      document.getElementById('viewer-admin-return-btn').addEventListener('click', async () => {
+        revokeBucket('viewer');
+        await openAdminPanel('manage');
+      });
+
+      document.getElementById('viewer-panic-exit-btn').addEventListener('click', () => {
+        switchView('prank');
+      });
+
+      /* Lightbox Controls */
+      function openLightbox(index) {
+        const items = state.activeViewerVault?.items || [];
+        if (!items.length) return;
+        state.lightboxIndex = (index + items.length) % items.length;
+        renderLightboxItem();
+        document.getElementById('lightbox-modal').classList.remove('hidden');
+      }
+
+      function renderLightboxItem() {
+        const items = state.activeViewerVault?.items || [];
+        if (!items.length) return;
+        revokeBucket('lightbox');
+
+        const item = items[state.lightboxIndex];
+        const url = getMediaUrl('lightbox', item);
+        const container = document.getElementById('lightbox-media-container');
+        const filenameEl = document.getElementById('lightbox-filename');
+        const counterEl = document.getElementById('lightbox-counter');
+        const downloadBtn = document.getElementById('lightbox-download-btn');
+        const prevBtn = document.getElementById('lightbox-prev-btn');
+        const nextBtn = document.getElementById('lightbox-next-btn');
+
+        filenameEl.textContent = item.name;
+        counterEl.textContent = `${state.lightboxIndex + 1} of ${items.length} • ${formatBytes(item.size)}`;
+        downloadBtn.href = item.publicUrl
+          ? `${url}?download=${encodeURIComponent(item.name || 'file')}`
+          : url;
+        downloadBtn.download = item.name;
+
+        const hasMultiple = items.length > 1;
+        prevBtn.classList.toggle('hidden', !hasMultiple);
+        nextBtn.classList.toggle('hidden', !hasMultiple);
+
+        container.innerHTML = '';
+        if (item.mediaType === 'image') {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = item.name;
+          img.className = 'max-h-[82vh] max-w-full rounded-xl object-contain shadow-2xl';
+          container.appendChild(img);
+        } else {
+          const video = document.createElement('video');
+          video.src = url;
+          video.controls = true;
+          video.autoplay = true;
+          video.playsInline = true;
+          video.className = 'max-h-[82vh] max-w-full rounded-xl bg-black shadow-2xl';
+          container.appendChild(video);
+        }
+      }
+
+      function closeLightbox() {
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.add('hidden');
+        document.getElementById('lightbox-media-container').innerHTML = '';
+        revokeBucket('lightbox');
+      }
+
+      document.getElementById('lightbox-close-btn').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-prev-btn').addEventListener('click', () => {
+        openLightbox(state.lightboxIndex - 1);
+      });
+      document.getElementById('lightbox-next-btn').addEventListener('click', () => {
+        openLightbox(state.lightboxIndex + 1);
+      });
+
+      // Keyboard navigation + Escape closing
+      document.addEventListener('keydown', (e) => {
+        const promptModal = document.getElementById('admin-prompt-modal');
+        if (e.key === 'Escape' && !promptModal.classList.contains('hidden')) {
+          promptModal.classList.add('hidden');
+          return;
+        }
+        const lb = document.getElementById('lightbox-modal');
+        if (lb.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') openLightbox(state.lightboxIndex - 1);
+        if (e.key === 'ArrowRight') openLightbox(state.lightboxIndex + 1);
+      });
+
+      // Touch swipe navigation on Lightbox
+      let touchStartX = 0;
+      const lbStage = document.getElementById('lightbox-stage');
+      lbStage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      lbStage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          if (dx < 0) openLightbox(state.lightboxIndex + 1);
+          else openLightbox(state.lightboxIndex - 1);
+        }
+      }, { passive: true });
+
+      /* -------------------------------------------------------
+       * 8. HIDDEN ADMIN PANEL LOGIC
+       * ------------------------------------------------------- */
+      async function openAdminPanel(initialTab = 'create') {
+        state.adminUnlocked = true;
+        switchView('admin');
+        switchAdminTab(initialTab);
+        await refreshVaultsList();
+        await loadAdminSettingsUI();
+      }
+
+      function switchAdminTab(tabName) {
+        const tabs = ['create', 'manage', 'settings'];
+        tabs.forEach((t) => {
+          document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tabName);
+        });
+        document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.adminTab === tabName;
+          btn.className = isActive
+            ? 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white'
+            : 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-slate-400 hover:text-white';
+        });
+      }
+
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchAdminTab(btn.dataset.adminTab);
+          if (btn.dataset.adminTab === 'manage') refreshVaultsList();
+          if (btn.dataset.adminTab === 'settings') loadAdminSettingsUI();
+        });
+      });
+
+      document.getElementById('admin-goto-portal-btn').addEventListener('click', () => {
+        switchView('portal');
+      });
+
+      document.getElementById('admin-stealth-exit-btn').addEventListener('click', () => {
+        switchView('prank');
+      });
+
+      document.getElementById('empty-create-btn').addEventListener('click', () => {
+        switchAdminTab('create');
+      });
+
+      /* --- CREATE NEW CODE & DIRECT UPLOAD --- */
+      const createCodeInput = document.getElementById('create-code-input');
+      const createTitleInput = document.getElementById('create-title-input');
+      const createDropzone = document.getElementById('create-dropzone');
+      const createFileInput = document.getElementById('create-file-input');
+      const createImageOnlyInput = document.getElementById('create-image-only-input');
+      const createVideoOnlyInput = document.getElementById('create-video-only-input');
+
+      document.getElementById('generate-code-btn').addEventListener('click', () => {
+        createCodeInput.value = generateRandomCode();
+      });
+
+      // Drag-and-drop support for desktop (tapping uses native <label for="...">)
+      createDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        createDropzone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+      });
+      createDropzone.addEventListener('dragleave', () => {
+        createDropzone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+      });
+      createDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        createDropzone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+        addStagedFiles(e.dataTransfer.files);
+      });
+
+      createFileInput.addEventListener('change', (e) => {
+        addStagedFiles(e.target.files);
+        e.target.value = '';
+      });
+      createImageOnlyInput.addEventListener('change', (e) => {
+        addStagedFiles(e.target.files);
+        e.target.value = '';
+      });
+      createVideoOnlyInput.addEventListener('change', (e) => {
+        addStagedFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      function addStagedFiles(fileList) {
+        const items = filesToMediaItems(fileList);
+        if (!items.length) return;
+        state.stagedItems.push(...items);
+        renderStagedFiles();
+        showToast(`Added ${items.length} file${items.length === 1 ? '' : 's'} ready to save.`, 'success');
+      }
+
+      document.getElementById('clear-staged-btn').addEventListener('click', () => {
+        state.stagedItems = [];
+        renderStagedFiles();
+      });
+
+      function renderStagedFiles() {
+        revokeBucket('staged');
+        const wrapper = document.getElementById('staged-files-wrapper');
+        const grid = document.getElementById('staged-files-grid');
+        const countEl = document.getElementById('staged-count');
+
+        countEl.textContent = state.stagedItems.length;
+        wrapper.classList.toggle('hidden', state.stagedItems.length === 0);
+        grid.innerHTML = '';
+
+        state.stagedItems.forEach((item) => {
+          const url = createTrackedUrl('staged', item.blob);
+          const card = document.createElement('div');
+          card.className = 'relative bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col';
+
+          const mediaHtml = item.mediaType === 'image'
+            ? `<img src="${url}" alt="${escapeHtml(item.name)}" class="w-full h-32 object-cover" />`
+            : `<div class="relative w-full h-32 bg-black flex items-center justify-center">
+                 <video src="${url}" muted playsinline preload="metadata" class="w-full h-full object-cover opacity-85"></video>
+                 <span class="absolute px-2 py-0.5 rounded-md bg-violet-600/90 text-[10px] font-bold text-white uppercase">Video</span>
+               </div>`;
+
+          card.innerHTML = `
+            ${mediaHtml}
+            <button type="button" class="remove-staged-btn absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-rose-600 text-white flex items-center justify-center transition" title="Remove">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <div class="p-2.5">
+              <p class="text-xs font-medium text-slate-200 truncate">${escapeHtml(item.name)}</p>
+              <p class="text-[11px] text-slate-500">${formatBytes(item.size)}</p>
+            </div>
+          `;
+
+          card.querySelector('.remove-staged-btn').addEventListener('click', () => {
+            state.stagedItems = state.stagedItems.filter((x) => x.id !== item.id);
+            renderStagedFiles();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      // Save New Secret Code
+      document.getElementById('save-vault-btn').addEventListener('click', async () => {
+        const saveBtn = document.getElementById('save-vault-btn');
+        const code = normalizeCode(createCodeInput.value) || generateRandomCode();
+        const title = createTitleInput.value.trim() || `Secret Media (${code})`;
+
+        if (state.stagedItems.length === 0) {
+          showToast('Please upload at least one image or video first.', 'error');
+          return;
+        }
+
+        const originalBtnText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = StorageService.isCloudEnabled() ? 'Uploading to Cloud...' : 'Saving...';
+
+        try {
+          const adminPin = await StorageService.getAdminPin();
+          if (code === normalizeCode(adminPin)) {
+            showToast('That code matches your Admin Passcode. Please choose a different code.', 'error');
+            return;
+          }
+
+          const existing = await StorageService.getVault(code);
+          if (existing) {
+            showToast(`Code "${code}" already exists. Choose another code or edit it in Saved Codes.`, 'error');
+            return;
+          }
+
+          const now = Date.now();
+          const newVault = {
+            code,
+            title,
+            createdAt: now,
+            updatedAt: now,
+            items: [...state.stagedItems],
+          };
+
+          await StorageService.saveVault(newVault);
+
+          createCodeInput.value = '';
+          createTitleInput.value = '';
+          state.stagedItems = [];
+          renderStagedFiles();
+
+          showToast(`Created secret code: ${code}`, 'success');
+          await refreshVaultsList();
+          switchAdminTab('manage');
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Failed to save vault. Check storage or cloud settings.', 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalBtnText;
+        }
+      });
+
+      /* --- MANAGE SAVED CODES --- */
+      async function refreshVaultsList() {
+        try {
+          revokeBucket('manage');
+          const vaults = await StorageService.getAllVaults();
+          document.getElementById('admin-vault-count').textContent = vaults.length;
+
+          const emptyEl = document.getElementById('vaults-empty-state');
+          const listEl = document.getElementById('vaults-list');
+
+          emptyEl.classList.toggle('hidden', vaults.length > 0);
+          listEl.innerHTML = '';
+
+          vaults.forEach((vault) => {
+            const items = vault.items || [];
+            const imgCount = items.filter((i) => i.mediaType === 'image').length;
+            const vidCount = items.filter((i) => i.mediaType === 'video').length;
+            const totalSize = items.reduce((acc, i) => acc + (i.size || 0), 0);
+
+            let thumbHtml = `
+              <div class="w-20 h-20 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-500 shrink-0">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            `;
+
+            if (items.length > 0) {
+              const first = items[0];
+              const url = getMediaUrl('manage', first);
+              thumbHtml = first.mediaType === 'image'
+                ? `<img src="${url}" alt="" class="w-20 h-20 rounded-2xl object-cover bg-slate-950 border border-slate-800 shrink-0" />`
+                : `<div class="relative w-20 h-20 rounded-2xl overflow-hidden bg-black border border-slate-800 shrink-0">
+                     <video src="${url}" muted playsinline preload="metadata" class="w-full h-full object-cover opacity-80"></video>
+                     <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-violet-600 text-[9px] font-bold text-white uppercase">Vid</span>
+                   </div>`;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'bg-slate-900/80 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-lg';
+            card.innerHTML = `
+              <div class="flex items-start gap-4">
+                ${thumbHtml}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-extrabold tracking-wider">
+                      ${escapeHtml(vault.code)}
+                    </span>
+                    <span class="text-xs text-slate-500">${formatDate(vault.updatedAt || vault.createdAt)}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-white truncate mt-1.5">${escapeHtml(vault.title)}</h3>
+                  <p class="text-xs text-slate-400 mt-1">
+                    ${imgCount} Image${imgCount === 1 ? '' : 's'} • ${vidCount} Video${vidCount === 1 ? '' : 's'} • ${formatBytes(totalSize)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-800/80">
+                <button type="button" class="copy-code-btn py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                  Copy Code
+                </button>
+                <button type="button" class="preview-vault-btn py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-semibold transition">
+                  Preview
+                </button>
+                <button type="button" class="edit-vault-btn py-2.5 px-3 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-semibold transition">
+                  Edit / Change
+                </button>
+                <button type="button" class="delete-vault-btn py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/25 text-xs font-semibold transition">
+                  Delete
+                </button>
+              </div>
+            `;
+
+            card.querySelector('.copy-code-btn').addEventListener('click', () => copyTextToClipboard(vault.code));
+            card.querySelector('.preview-vault-btn').addEventListener('click', () => openMediaViewer(vault, true));
+            card.querySelector('.edit-vault-btn').addEventListener('click', () => openEditVaultModal(vault));
+            card.querySelector('.delete-vault-btn').addEventListener('click', async () => {
+              const confirmed = await showConfirm({
+                title: 'Delete Secret Code?',
+                message: `Are you sure you want to permanently delete "${vault.code}" and all ${items.length} media file(s) inside it?`,
+                confirmLabel: 'Delete Permanently',
+              });
+              if (!confirmed) return;
+              try {
+                await StorageService.deleteVault(vault.code, items, false);
+                showToast(`Deleted code ${vault.code}`, 'success');
+                await refreshVaultsList();
+              } catch (err) {
+                showToast(err.message || 'Failed to delete code.', 'error');
+              }
+            });
+
+            listEl.appendChild(card);
+          });
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Error loading saved codes.', 'error');
+        }
+      }
+
+      /* --- EDIT VAULT MODAL --- */
+      const editModal = document.getElementById('edit-vault-modal');
+      const editCodeInput = document.getElementById('edit-code-input');
+      const editTitleInput = document.getElementById('edit-title-input');
+      const editAddMediaInput = document.getElementById('edit-add-media-input');
+      const replaceSingleFileInput = document.getElementById('replace-single-file-input');
+
+      function openEditVaultModal(vault) {
+        state.editingVaultOriginalCode = vault.code;
+        state.editingOriginalItems = (vault.items || []).map((item) => ({ ...item }));
+        state.editingItems = (vault.items || []).map((item) => ({ ...item }));
+        editCodeInput.value = vault.code;
+        editTitleInput.value = vault.title || '';
+        renderEditMediaGrid();
+        editModal.classList.remove('hidden');
+      }
+
+      function closeEditVaultModal() {
+        editModal.classList.add('hidden');
+        state.editingVaultOriginalCode = null;
+        state.editingOriginalItems = [];
+        state.editingItems = [];
+        state.replacingItemId = null;
+        revokeBucket('edit');
+      }
+
+      document.getElementById('edit-modal-close-btn').addEventListener('click', closeEditVaultModal);
+      document.getElementById('edit-modal-cancel-btn').addEventListener('click', closeEditVaultModal);
+
+      editAddMediaInput.addEventListener('change', (e) => {
+        const added = filesToMediaItems(e.target.files);
+        if (added.length) {
+          state.editingItems.push(...added);
+          renderEditMediaGrid();
+          showToast(`Added ${added.length} file(s). Click "Save Changes" to apply.`, 'info');
+        }
+        e.target.value = '';
+      });
+
+      replaceSingleFileInput.addEventListener('change', (e) => {
+        const files = filesToMediaItems(e.target.files);
+        if (files.length && state.replacingItemId) {
+          const replacement = files[0];
+          const idx = state.editingItems.findIndex((i) => i.id === state.replacingItemId);
+          if (idx !== -1) {
+            state.editingItems[idx] = replacement;
+            renderEditMediaGrid();
+            showToast('Replaced file. Click "Save Changes" to confirm.', 'info');
+          }
+        }
+        state.replacingItemId = null;
+        e.target.value = '';
+      });
+
+      function renderEditMediaGrid() {
+        revokeBucket('edit');
+        const grid = document.getElementById('edit-media-grid');
+        const countEl = document.getElementById('edit-media-count');
+        countEl.textContent = state.editingItems.length;
+        grid.innerHTML = '';
+
+        if (state.editingItems.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full py-8 text-center text-sm text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl">
+              No media left. Upload at least one image or video before saving.
+            </div>
+          `;
+          return;
+        }
+
+        state.editingItems.forEach((item) => {
+          const url = getMediaUrl('edit', item);
+          const card = document.createElement('div');
+          card.className = 'bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col';
+
+          const previewHtml = item.mediaType === 'image'
+            ? `<img src="${url}" alt="${escapeHtml(item.name)}" class="w-full h-36 object-cover" />`
+            : `<div class="relative w-full h-36 bg-black flex items-center justify-center">
+                 <video src="${url}" muted playsinline preload="metadata" class="w-full h-full object-cover opacity-85"></video>
+                 <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-violet-600 text-[10px] font-bold text-white uppercase">Video</span>
+               </div>`;
+
+          card.innerHTML = `
+            ${previewHtml}
+            <div class="p-3 flex-1 flex flex-col justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] text-slate-500">${item.mediaType.toUpperCase()} • ${formatBytes(item.size)}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label for="replace-single-file-input" class="replace-item-btn cursor-pointer text-center py-2 px-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-semibold transition select-none">
+                  Change
+                </label>
+                <button type="button" class="delete-item-btn py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold transition">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('.replace-item-btn').addEventListener('click', () => {
+            state.replacingItemId = item.id;
+          });
+
+          card.querySelector('.delete-item-btn').addEventListener('click', () => {
+            state.editingItems = state.editingItems.filter((x) => x.id !== item.id);
+            renderEditMediaGrid();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('edit-modal-save-btn').addEventListener('click', async () => {
+        const saveBtn = document.getElementById('edit-modal-save-btn');
+        const newCode = normalizeCode(editCodeInput.value);
+        const newTitle = editTitleInput.value.trim() || `Secret Media (${newCode})`;
+        const oldCode = state.editingVaultOriginalCode;
+
+        if (!newCode) {
+          showToast('Secret code cannot be empty.', 'error');
+          return;
+        }
+        if (state.editingItems.length === 0) {
+          showToast('Please keep or upload at least one image or video.', 'error');
+          return;
+        }
+
+        const originalBtnText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = StorageService.isCloudEnabled() ? 'Saving to Cloud...' : 'Saving...';
+
+        try {
+          const adminPin = await StorageService.getAdminPin();
+          if (newCode === normalizeCode(adminPin)) {
+            showToast('Secret code cannot be the same as your Admin Passcode.', 'error');
+            return;
+          }
+
+          if (newCode !== oldCode) {
+            const conflict = await StorageService.getVault(newCode);
+            if (conflict) {
+              showToast(`Code "${newCode}" already exists.`, 'error');
+              return;
+            }
+          }
+
+          const existingVault = await StorageService.getVault(oldCode);
+          const updatedVault = {
+            code: newCode,
+            title: newTitle,
+            createdAt: existingVault ? existingVault.createdAt : Date.now(),
+            updatedAt: Date.now(),
+            items: [...state.editingItems],
+          };
+
+          await StorageService.saveVault(updatedVault, state.editingOriginalItems);
+          if (newCode !== oldCode) {
+            await StorageService.deleteVault(oldCode, [], true);
+          }
+
+          closeEditVaultModal();
+          showToast(`Saved changes to ${newCode}`, 'success');
+          await refreshVaultsList();
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Could not save changes. Please try again.', 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalBtnText;
+        }
+      });
+
+      /* --- ADMIN SETTINGS & CLOUD DIAGNOSTICS --- */
+      async function loadAdminSettingsUI() {
+        const badge = document.getElementById('storage-mode-badge');
+        const statusText = document.getElementById('settings-storage-status');
+        if (StorageService.isCloudEnabled()) {
+          badge.textContent = 'Cloud Sync Live';
+          badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold';
+          statusText.textContent = 'Connected to Supabase Cloud. Every photo, video, and code you save works live on any device.';
+        } else {
+          badge.textContent = 'Local Mode';
+          badge.className = 'px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold';
+          statusText.textContent = 'Currently running in Local Browser Mode (works on this device only). Paste your Supabase URL & Publishable Key into CLOUD_CONFIG to sync live across all devices.';
+        }
+
+        try {
+          const pin = await StorageService.getAdminPin();
+          document.getElementById('current-admin-pin-display').value = pin;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      document.getElementById('admin-pin-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-admin-pin-input');
+        const newPin = normalizeCode(input.value);
+        if (newPin.length < 4) {
+          showToast('Admin passcode must be at least 4 characters.', 'error');
+          return;
+        }
+
+        try {
+          const conflict = await StorageService.getVault(newPin);
+          if (conflict) {
+            showToast('That passcode is already used by a media vault. Pick another.', 'error');
+            return;
+          }
+          await StorageService.setAdminPin(newPin);
+          input.value = '';
+          await loadAdminSettingsUI();
+          showToast('Hidden admin passcode updated!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Failed to update admin passcode.', 'error');
+        }
+      });
+
+      document.getElementById('test-cloud-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('test-cloud-btn');
+        const resultEl = document.getElementById('test-cloud-result');
+        btn.disabled = true;
+        btn.textContent = 'Testing connection...';
+        resultEl.classList.add('hidden');
+
+        try {
+          const res = await StorageService.testConnection();
+          resultEl.textContent = res.message;
+          resultEl.className = res.ok
+            ? 'text-xs leading-relaxed rounded-xl px-3.5 py-2.5 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+            : 'text-xs leading-relaxed rounded-xl px-3.5 py-2.5 border bg-rose-500/10 border-rose-500/30 text-rose-300';
+          resultEl.classList.remove('hidden');
+        } catch (err) {
+          resultEl.textContent = err.message || 'Connection test failed.';
+          resultEl.className = 'text-xs leading-relaxed rounded-xl px-3.5 py-2.5 border bg-rose-500/10 border-rose-500/30 text-rose-300';
+          resultEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Test Supabase Cloud Connection';
+        }
+      });
+
+      /* -------------------------------------------------------
+       * 9. INITIALIZATION
+       * ------------------------------------------------------- */
+      window.addEventListener('DOMContentLoaded', async () => {
+        try {
+          if (!StorageService.isCloudEnabled()) {
+            await VaultDB.open();
+          }
+        } catch (err) {
+          console.error('Storage initialization warning:', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
