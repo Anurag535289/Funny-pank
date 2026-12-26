@@ -134,7 +134,37 @@
     }, 30000);
   }
 
-  /* ---------------- MULTI-METHOD SIGNUP & LOGIN ---------------- */
+  /* ---------------- MULTI-METHOD SIGNUP & LOGIN (3 INDEPENDENT SLOTS!) ----------------
+   * Every account gets:
+   *   • auth_hash derived from a standalone unique KEY-... (ALWAYS works in Key/Vault tab!)
+   *   • encrypted_bundle.slots.key   -> wraps masterKey using KEY-...
+   *   • encrypted_bundle.slots.email -> wraps masterKey using EMAIL:<email>::<password> (if email provided)
+   *   • encrypted_bundle.slots.phone -> wraps masterKey using PHONE:<phone>::<password> (if phone provided)
+   * Also 100% backward-compatible with older single-ciphertext profiles and auto-upgrades them!
+   * ----------------------------------------------------------------------------------- */
+  async function encryptFullBundle(masterKey, rawSlots, plainBundleObj) {
+    const dataEnc = await window.E2EE.encryptJson(masterKey, plainBundleObj);
+    return {
+      v: 2,
+      ciphertext: dataEnc.ciphertext,
+      iv: dataEnc.iv,
+      slots: rawSlots,
+    };
+  }
+
+  async function buildWrappedSlot(deriveInput, rawMasterB64) {
+    const { authHash, wrapKey } = await window.E2EE.deriveFromSecret(deriveInput);
+    const wrapped = await window.E2EE.encryptJson(wrapKey, { rawMasterB64 });
+    return { authHash, wrapped };
+  }
+
+  async function unwrapSlot(deriveInput, slotObj) {
+    if (!slotObj?.ciphertext || !slotObj?.iv) return null;
+    const { wrapKey } = await window.E2EE.deriveFromSecret(deriveInput);
+    const decoded = await window.E2EE.decryptJson(wrapKey, slotObj.ciphertext, slotObj.iv);
+    return window.E2EE.importSymmetricKey(decoded.rawMasterB64);
+  }
+
   async function createNewProfile({ displayName, avatarEmoji, avatarColor, secretCode, email, phone, countryCode }) {
     if (!window.E2EE.isSupported()) throw new Error('Web Crypto is not supported in this browser.');
     const cleanName = String(displayName || '').trim().slice(0, 32);
@@ -145,14 +175,8 @@
     const cleanPhone = phone ? window.E2EE.normalizePhone(countryCode || '+91', phone) : '';
     if (phone && !cleanPhone) throw new Error('Please enter a valid mobile number.');
 
-    const finalSecret = secretCode && secretCode.trim() ? secretCode.trim() : window.E2EE.generateSecretCode();
-    // Derive unique authHash combining optional email/phone so two users can use simple passwords if they use unique email/phone
-    const saltTag = cleanEmail ? `EMAIL:${cleanEmail}` : cleanPhone ? `PHONE:${cleanPhone}` : '';
-    const deriveInput = saltTag ? `${saltTag}::${finalSecret}` : finalSecret;
-    const { authHash, wrapKey } = await window.E2EE.deriveFromSecret(deriveInput);
-
-    const existing = await window.StorageService.getProfileByAuthHash(authHash);
-    if (existing) throw new Error('An account with those credentials already exists. Try signing in instead!');
+    const userInputSecret = secretCode && secretCode.trim() ? secretCode.trim() : window.E2EE.generateSecretCode();
+    const standaloneKey = userInputSecret; // Always usable directly in the Key/Vault tab!
 
     const emailHash = cleanEmail ? await window.E2EE.hashIdentifier('email', cleanEmail) : null;
     const phoneHash = cleanPhone ? await window.E2EE.hashIdentifier('phone', cleanPhone) : null;
@@ -163,8 +187,29 @@
       throw new Error('That Mobile Number is already registered. Please sign in.');
     }
 
-    // Email & Phone are verified via salted SHA-256 lookup hash + PBKDF2-AES-GCM client-side E2EE (zero-cost, zero 400 errors!)
-    const authUid = null;
+    // Generate a random 256-bit master key so Key, Email, and Mobile can ALL unwrap the exact same profile!
+    const masterKey = await window.E2EE.generateSymmetricKey();
+    const rawMasterB64 = await window.E2EE.exportSymmetricKey(masterKey);
+
+    // Ensure auth_hash derived from standaloneKey is unique (if someone types a common password like "123456", give them a guaranteed-unique KEY-...)
+    let effectiveKey = standaloneKey;
+    let keySlot = await buildWrappedSlot(effectiveKey, rawMasterB64);
+    const dupKey = await window.StorageService.getProfileByAuthHash(keySlot.authHash);
+    if (dupKey) {
+      if (!cleanEmail && !cleanPhone) {
+        throw new Error('That secret key is already in use. Click "New Key" to generate a unique one.');
+      }
+      effectiveKey = window.E2EE.generateSecretCode();
+      keySlot = await buildWrappedSlot(effectiveKey, rawMasterB64);
+    }
+
+    const slots = { key: keySlot.wrapped };
+    if (cleanEmail) {
+      slots.email = (await buildWrappedSlot(`EMAIL:${cleanEmail}::${userInputSecret}`, rawMasterB64)).wrapped;
+    }
+    if (cleanPhone) {
+      slots.phone = (await buildWrappedSlot(`PHONE:${cleanPhone}::${userInputSecret}`, rawMasterB64)).wrapped;
+    }
 
     const userId = window.E2EE.generateUserId();
     const keyPair = await window.E2EE.generateIdentityKeyPair();
@@ -181,12 +226,12 @@
       deletedForMe: [],
       settings: { bio: 'Hey there! I am using PrankChat.' },
     };
-    const encryptedBundle = await window.E2EE.encryptJson(wrapKey, privateBundle);
+    const encryptedBundle = await encryptFullBundle(masterKey, slots, privateBundle);
     const curPrefs = window.WAExtras.getPrefs();
 
     const row = {
       user_id: userId,
-      auth_hash: authHash,
+      auth_hash: keySlot.authHash,
       display_name: cleanName,
       avatar_emoji: avatarEmoji || '😎',
       avatar_color: avatarColor || '#008069',
@@ -196,7 +241,7 @@
       phone_hash: phoneHash,
       email_display: cleanEmail,
       phone_display: cleanPhone,
-      auth_uid: authUid,
+      auth_uid: null,
       public_key_jwk: keyPair.publicKeyJwk,
       encrypted_bundle: encryptedBundle,
       privacy_settings: { lastSeen: 'everyone', readReceipts: true, showEmail: false, showPhone: false },
@@ -206,11 +251,11 @@
       last_seen: now,
     };
     await window.StorageService.createProfile(row);
-    hydrateSession(row, privateBundle, wrapKey, keyPair.privateKey, finalSecret);
-    return { userId, secretCode: finalSecret, email: cleanEmail, phone: cleanPhone };
+    hydrateSession(row, privateBundle, masterKey, keyPair.privateKey, effectiveKey, slots);
+    return { userId, secretCode: effectiveKey, email: cleanEmail, phone: cleanPhone };
   }
 
-  function hydrateSession(row, bundle, wrapKey, privateKey, secretCode) {
+  function hydrateSession(row, bundle, wrapKey, privateKey, secretCode, slots = null) {
     chatState.session = {
       userId: row.user_id,
       displayName: row.display_name,
@@ -223,6 +268,7 @@
       privacy: row.privacy_settings || { lastSeen: 'everyone', readReceipts: true, showEmail: false, showPhone: false },
       authHash: row.auth_hash,
       wrapKey,
+      bundleSlots: slots || row.encrypted_bundle?.slots || null,
       privateKey,
       privateKeyJwk: bundle.privateKeyJwk,
       publicKeyJwk: row.public_key_jwk,
@@ -242,10 +288,69 @@
     }
   }
 
-  async function unlockByDerived(deriveInput, rawSecret) {
-    const { authHash, wrapKey } = await window.E2EE.deriveFromSecret(deriveInput);
+  /** Helper: unwraps either a v2 multi-slot profile or legacy v1/v4.1 single-key profile, and auto-upgrades legacy rows! */
+  async function finalizeProfileUnlock(row, slotName, deriveInput, rawSecret, knownEmail = '', knownPhone = '') {
+    if (!row) return false;
+    if (row.is_suspended) throw new Error('This account has been suspended by the site admin.');
+
+    const eb = row.encrypted_bundle || {};
+    if (eb.v === 2 && eb.slots) {
+      const slot = eb.slots[slotName];
+      if (!slot) return false;
+      let masterKey;
+      try { masterKey = await unwrapSlot(deriveInput, slot); }
+      catch { return false; }
+      const bundle = await window.E2EE.decryptJson(masterKey, eb.ciphertext, eb.iv);
+      const privateKey = await window.E2EE.importPrivateKey(bundle.privateKeyJwk);
+      hydrateSession(row, bundle, masterKey, privateKey, rawSecret, eb.slots);
+      window.StorageService.updateProfile(row.user_id, { last_seen: Date.now() }).catch(() => {});
+      return true;
+    }
+
+    // Legacy single-wrap profile fallback -> decrypt & auto-upgrade to v2 3-slot format!
+    const { wrapKey: oldWrap } = await window.E2EE.deriveFromSecret(deriveInput);
+    let bundle;
+    try { bundle = await window.E2EE.decryptJson(oldWrap, eb.ciphertext, eb.iv); }
+    catch { return false; }
+    const privateKey = await window.E2EE.importPrivateKey(bundle.privateKeyJwk);
+
+    try {
+      const masterKey = await window.E2EE.generateSymmetricKey();
+      const rawMasterB64 = await window.E2EE.exportSymmetricKey(masterKey);
+      let effectiveKey = rawSecret;
+      let keySlot = await buildWrappedSlot(effectiveKey, rawMasterB64);
+      const conflict = await window.StorageService.getProfileByAuthHash(keySlot.authHash);
+      if (conflict && conflict.user_id !== row.user_id) {
+        effectiveKey = window.E2EE.generateSecretCode();
+        keySlot = await buildWrappedSlot(effectiveKey, rawMasterB64);
+      }
+      const slots = { key: keySlot.wrapped };
+      const em = knownEmail || row.email_display || '';
+      const ph = knownPhone || row.phone_display || '';
+      if (em) slots.email = (await buildWrappedSlot(`EMAIL:${em}::${rawSecret}`, rawMasterB64)).wrapped;
+      if (ph) slots.phone = (await buildWrappedSlot(`PHONE:${ph}::${rawSecret}`, rawMasterB64)).wrapped;
+
+      const upgradedBundle = await encryptFullBundle(masterKey, slots, bundle);
+      await window.StorageService.updateProfile(row.user_id, {
+        auth_hash: keySlot.authHash,
+        encrypted_bundle: upgradedBundle,
+        last_seen: Date.now(),
+      });
+      row.auth_hash = keySlot.authHash;
+      row.encrypted_bundle = upgradedBundle;
+      hydrateSession(row, bundle, masterKey, privateKey, effectiveKey, slots);
+      window.AppUtils.showToast('Account upgraded! Key, Email & Mobile logins now all work.', 'success');
+      return true;
+    } catch {
+      hydrateSession(row, bundle, oldWrap, privateKey, rawSecret, null);
+      window.StorageService.updateProfile(row.user_id, { last_seen: Date.now() }).catch(() => {});
+      return true;
+    }
+  }
+
+  async function findOrMigrateByAuthHash(deriveInput) {
+    const { authHash } = await window.E2EE.deriveFromSecret(deriveInput);
     let row = await window.StorageService.getProfileByAuthHash(authHash);
-    // Auto-migrate stuck pre-SQL local-only account straight into Supabase cloud!
     if (!row && window.StorageService.isChatCloudReady()) {
       const localRow = await window.StorageService.getLocalProfileByAuthHash(authHash);
       if (localRow) {
@@ -253,42 +358,55 @@
           await window.StorageService.createProfile(localRow);
           row = localRow;
           window.AppUtils.showToast('Synced your previous account to the cloud!', 'success');
-        } catch {
-          row = localRow;
-        }
+        } catch { row = localRow; }
       }
     }
-    if (!row) return false;
-    if (row.is_suspended) throw new Error('This account has been suspended by the site admin.');
-    const bundle = await window.E2EE.decryptJson(wrapKey, row.encrypted_bundle.ciphertext, row.encrypted_bundle.iv);
-    const privateKey = await window.E2EE.importPrivateKey(bundle.privateKeyJwk);
-    hydrateSession(row, bundle, wrapKey, privateKey, rawSecret);
-    window.StorageService.updateProfile(row.user_id, { last_seen: Date.now() }).catch(() => {});
-    return true;
+    return row;
   }
 
   async function loginWithSecretCode(secretCode) {
-    const clean = String(secretCode || '').trim();
-    if (clean.replace(/\s+/g, '').length < 6) return false;
-    return unlockByDerived(clean, clean);
+    const clean = String(secretCode || '').trim().replace(/\s+/g, '');
+    if (clean.length < 6) return false;
+    // 1. Primary lookup: bare standalone Key (new v2 accounts & key-only accounts)
+    let row = await findOrMigrateByAuthHash(clean);
+    if (row) return finalizeProfileUnlock(row, 'key', clean, clean);
+    return false;
   }
 
   async function loginWithEmail(email, password) {
     const em = window.E2EE.normalizeEmail(email);
     if (!window.E2EE.isValidEmail(em)) throw new Error('Enter a valid Email ID.');
     if (!password || password.length < 6) throw new Error('Enter your password (min 6 characters).');
-    const ok = await unlockByDerived(`EMAIL:${em}::${password}`, password);
-    if (!ok) throw new Error('No account matched that Email ID and password. Check spelling or create a new account.');
-    return true;
+    // 1. v2 multi-slot lookup by email_hash
+    const eh = await window.E2EE.hashIdentifier('email', em);
+    let row = await window.StorageService.getProfileByEmailHash(eh);
+    if (row && (await finalizeProfileUnlock(row, 'email', `EMAIL:${em}::${password}`, password, em, ''))) {
+      return true;
+    }
+    // 2. Fallback: legacy single-salt auth_hash lookup
+    row = await findOrMigrateByAuthHash(`EMAIL:${em}::${password}`);
+    if (row && (await finalizeProfileUnlock(row, 'email', `EMAIL:${em}::${password}`, password, em, ''))) {
+      return true;
+    }
+    throw new Error('No account matched that Email ID and password. Double-check spelling or create a new account.');
   }
 
   async function loginWithPhone(countryCode, phone, password) {
     const ph = window.E2EE.normalizePhone(countryCode, phone);
     if (!ph) throw new Error('Enter a valid mobile number.');
     if (!password || password.length < 6) throw new Error('Enter your passcode (min 6 characters).');
-    const ok = await unlockByDerived(`PHONE:${ph}::${password}`, password);
-    if (!ok) throw new Error('Invalid Mobile Number or passcode.');
-    return true;
+    // 1. v2 multi-slot lookup by phone_hash
+    const pHash = await window.E2EE.hashIdentifier('phone', ph);
+    let row = await window.StorageService.getProfileByPhoneHash(pHash);
+    if (row && (await finalizeProfileUnlock(row, 'phone', `PHONE:${ph}::${password}`, password, '', ph))) {
+      return true;
+    }
+    // 2. Fallback: legacy single-salt auth_hash lookup
+    row = await findOrMigrateByAuthHash(`PHONE:${ph}::${password}`);
+    if (row && (await finalizeProfileUnlock(row, 'phone', `PHONE:${ph}::${password}`, password, '', ph))) {
+      return true;
+    }
+    throw new Error('No account matched that Mobile Number and passcode. Double-check country code (+91) or passcode.');
   }
 
   async function saveEncryptedBundle() {
@@ -306,7 +424,9 @@
       deletedForMe: Array.from(s.deletedForMe),
       settings: { bio: s.bio },
     };
-    const encryptedBundle = await window.E2EE.encryptJson(s.wrapKey, bundle);
+    const encryptedBundle = s.bundleSlots
+      ? await encryptFullBundle(s.wrapKey, s.bundleSlots, bundle)
+      : await window.E2EE.encryptJson(s.wrapKey, bundle);
     await window.StorageService.updateProfile(s.userId, {
       display_name: s.displayName,
       avatar_emoji: s.avatarEmoji,

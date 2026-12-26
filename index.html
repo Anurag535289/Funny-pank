@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>PrankSite - Ultimate Fun Zone</title>
+  <meta name="theme-color" content="#008069" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PrankSite" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -614,6 +621,12 @@
             <input id="set-privacy-read" type="checkbox" checked class="accent-[#008069] w-4 h-4" />
           </label>
           <button id="set-profile-save-btn" type="button" class="w-full py-2.5 rounded-xl wa-accent-bg text-xs font-bold">Save Profile &amp; Privacy</button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl wa-card border wa-border space-y-2">
+          <p class="text-[11px] font-bold uppercase wa-muted">Android App</p>
+          <p class="text-[11px] wa-muted leading-snug">Install as a standalone full-screen app on Android Chrome with icon &amp; offline pranks.</p>
+          <button id="pwa-install-btn" type="button" class="w-full py-2.5 rounded-xl wa-accent-bg text-xs font-bold shadow-sm">Install App on Android</button>
         </div>
 
         <div class="p-3.5 rounded-2xl wa-card border wa-border space-y-2">

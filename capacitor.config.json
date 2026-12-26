@@ -1,0 +1,15 @@
+{
+  "appId": "app.haafun.prankchat",
+  "appName": "PrankSite",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://haa-fun.vercel.app/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

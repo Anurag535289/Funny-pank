@@ -182,8 +182,8 @@
         return;
       }
 
-      // 2. Check E2EE Chat Profile (Secret Code -> PBKDF2 authHash lookup)
-      if (raw.replace(/\s+/g, '').length >= 8) {
+      // 2. Check E2EE Chat Profile (Secret Key -> standalone authHash lookup)
+      if (raw.replace(/\s+/g, '').length >= 6) {
         const matched = await window.ChatApp.loginWithSecretCode(raw);
         if (matched) {
           input.value = '';
@@ -209,14 +209,14 @@
         }
       }
 
-      errEl.textContent = 'No chat profile or media vault matched that code. Double-check it or create a new Secret Profile below.';
+      errEl.textContent = 'No account or vault matched that key. If you previously signed up with Email/Mobile, log in once via Email or Mobile to auto-enable Key login.';
       errEl.classList.remove('hidden');
     } catch (err) {
       errEl.textContent = err.message || 'Unable to unlock. Check your connection.';
       errEl.classList.remove('hidden');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Unlock';
+      btn.textContent = 'Unlock & Continue';
     }
   }
 
@@ -394,5 +394,27 @@
 
     // Warm up IndexedDB silently
     window.LocalDB.open().catch(() => {});
+
+    // Register Android PWA Service Worker + handle Install prompt
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.textContent = 'Install App Now';
+    });
+    document.getElementById('pwa-install-btn')?.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === 'accepted') showToast('Installing PrankSite app!', 'success');
+        deferredInstallPrompt = null;
+      } else {
+        showToast('On Android Chrome, tap ⋮ menu → "Install app" or "Add to Home screen"!', 'info');
+      }
+    });
   });
 })(window);
