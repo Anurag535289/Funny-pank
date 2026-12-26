@@ -81,11 +81,39 @@
       return `msg_${Date.now().toString(36)}_${randomChars('abcdefghijklmnopqrstuvwxyz0123456789', 8)}`;
     },
 
+    generateInviteCode() {
+      const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return `GRP-${randomChars(alpha, 4)}-${randomChars(alpha, 4)}`;
+    },
+
+    normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    },
+
+    isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.normalizeEmail(email));
+    },
+
+    normalizePhone(countryCode, rawPhone) {
+      const cc = String(countryCode || '+91').replace(/[^\d]/g, '') || '91';
+      let num = String(rawPhone || '').replace(/[^\d]/g, '');
+      if (rawPhone && String(rawPhone).trim().startsWith('+')) {
+        return '+' + num;
+      }
+      num = num.replace(/^0+/, '');
+      return num.length >= 6 ? `+${cc}${num}` : '';
+    },
+
+    async hashIdentifier(kind, normalizedValue) {
+      if (!normalizedValue) return null;
+      return this.sha256Hex(`PRANKSITE_ID_${kind.toUpperCase()}_${normalizedValue}`);
+    },
+
     /** Derives both a lookup authHash (sent to DB) and an AES-GCM wrapKey (stays local!) */
     async deriveFromSecret(secretCode) {
       const clean = normalizeSecret(secretCode);
-      if (clean.length < 8) {
-        throw new Error('Secret code must be at least 8 characters long.');
+      if (clean.length < 6) {
+        throw new Error('Password / secret code must be at least 6 characters long.');
       }
       const keyMaterial = await crypto.subtle.importKey(
         'raw',

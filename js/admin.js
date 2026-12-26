@@ -387,12 +387,12 @@
 
   async function copySqlSetup() {
     try {
-      const resp = await fetch('./supabase-v3-setup.sql');
+      const resp = await fetch('./supabase-v4-setup.sql');
       if (!resp.ok) throw new Error('Could not load SQL file.');
       const sql = await resp.text();
-      window.AppUtils.copyText(sql, 'Copied supabase-v3-setup.sql! Paste it into Supabase SQL Editor → Run.');
+      window.AppUtils.copyText(sql, 'Copied supabase-v4-setup.sql! Paste it into Supabase SQL Editor → Run.');
     } catch {
-      window.AppUtils.showToast('Open supabase-v3-setup.sql from your repo and paste into Supabase SQL Editor.', 'info');
+      window.AppUtils.showToast('Open supabase-v4-setup.sql from your repo and paste into Supabase SQL Editor.', 'info');
     }
   }
 

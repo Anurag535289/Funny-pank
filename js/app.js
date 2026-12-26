@@ -226,8 +226,54 @@
     window.PrankEngine.renderSoundboard(escapeHtml);
     window.PrankEngine.renderJokes(escapeHtml);
     window.PrankEngine.bindEvents();
+    window.WAExtras.bindEvents();
     window.ChatApp.bindEvents();
     window.AdminApp.bindEvents();
+
+    // Portal login tabs (Secret Code / Email / Mobile)
+    document.querySelectorAll('.portal-auth-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.querySelectorAll('.portal-auth-tab').forEach((x) => {
+          x.className = x.dataset.mode === mode
+            ? 'portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
+            : 'portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+        });
+        ['code', 'email', 'phone'].forEach((m) => {
+          document.getElementById(`portal-pane-${m}`)?.classList.toggle('hidden', m !== mode);
+        });
+        document.getElementById('portal-error-msg')?.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('portal-email-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('portal-error-msg');
+      err.classList.add('hidden');
+      try {
+        await window.ChatApp.loginWithEmail(
+          document.getElementById('portal-email-input').value,
+          document.getElementById('portal-email-pass').value
+        );
+        e.target.reset();
+        await window.ChatApp.enterChatView();
+      } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
+    });
+
+    document.getElementById('portal-phone-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('portal-error-msg');
+      err.classList.add('hidden');
+      try {
+        await window.ChatApp.loginWithPhone(
+          document.getElementById('portal-phone-cc').value,
+          document.getElementById('portal-phone-input').value,
+          document.getElementById('portal-phone-pass').value
+        );
+        e.target.reset();
+        await window.ChatApp.enterChatView();
+      } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
+    });
 
     // Load live prank config from Supabase if available
     window.StorageService.getPrankConfig()
