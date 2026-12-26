@@ -336,7 +336,89 @@ body {
 .wa-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.09);
   padding: 1px 5px;
   border-radius: 5px;
 }
+
+/* ============================================================
+ * v4.1 Smooth WhatsApp Micro-Animations & Crisp Light Polish
+ * ============================================================ */
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.msg-row { animation: msgSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes drawerSlideIn {
+  from { opacity: 0; transform: translateX(36px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+#chat-info-drawer:not(.hidden) { animation: drawerSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes modalPopIn {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+#create-profile-modal:not(.hidden) > div,
+#new-chat-modal:not(.hidden) > div,
+#rich-attach-modal:not(.hidden) > div,
+#create-status-modal:not(.hidden) > div,
+#create-broadcast-modal:not(.hidden) > div,
+#forward-modal:not(.hidden) > div,
+#recovery-code-modal:not(.hidden) > div,
+#safety-number-modal:not(.hidden) > div,
+#app-lock-modal:not(.hidden) > div,
+#info-modal:not(.hidden) > div {
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+#sb-tab-chats:not(.hidden),
+#sb-tab-status:not(.hidden),
+#sb-tab-broadcasts:not(.hidden),
+#sb-tab-calls:not(.hidden),
+#sb-tab-settings:not(.hidden) {
+  animation: tabFadeIn 0.2s ease-out;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.5); }
+  70% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+.unread-badge-pop { animation: badgePop 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+#toast-container > div { animation: toastSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Crisp send button press spring */
+#chat-send-btn { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s; }
+#chat-send-btn:hover { transform: scale(1.06); }
+#chat-send-btn:active { transform: scale(0.92); }
+
+/* Light mode subtle shadow & divider polish */
+[data-theme="light"] .wa-header { box-shadow: 0 1px 2px rgba(11, 20, 26, 0.06); }
+[data-theme="light"] .wa-card { background-color: #f7f8fa; }
+[data-theme="light"] .wa-rail { box-shadow: 1px 0 0 rgba(11, 20, 26, 0.08); }
+[data-theme="light"] .wa-code { background: rgba(11, 20, 26, 0.07); }
+
+/* Crisp SVG icon sizing inside rail / buttons */
+.rail-btn svg, .mob-tab-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+.wa-icon-btn svg { width: 19px; height: 19px; stroke-width: 1.9; }
+
+/* Bouncing typing indicator dots */
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot { display: inline-block; width: 4px; height: 4px; border-radius: 9999px; background: #008069; animation: typingBounce 1.1s infinite ease-in-out; margin-right: 2px; }
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+

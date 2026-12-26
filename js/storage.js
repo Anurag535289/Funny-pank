@@ -388,12 +388,27 @@
       return LocalDB.getByIndex('chat_profiles', 'auth_hash', authHash);
     },
 
+    /** Finds a pre-SQL local-only profile so we can auto-migrate it to Supabase cloud on login! */
+    async getLocalProfileByAuthHash(authHash) {
+      try { return await LocalDB.getByIndex('chat_profiles', 'auth_hash', authHash); }
+      catch { return null; }
+    },
+
+    async clearLocalAuthCache() {
+      try {
+        const all = await LocalDB.getAll('chat_profiles');
+        for (const p of all) await LocalDB.del('chat_profiles', p.user_id);
+      } catch { /* ignore */ }
+    },
+
     async getProfileByEmailHash(emailHash) {
       if (!emailHash) return null;
       const ready = await this.checkV3Tables();
       if (ready) {
         const { data, error } = await this.getClient().from('chat_profiles').select('*').eq('email_hash', emailHash).maybeSingle();
-        if (!error && data) { await LocalDB.put('chat_profiles', data); return data; }
+        if (error) return null;
+        if (data) { await LocalDB.put('chat_profiles', data); return data; }
+        return null;
       }
       return LocalDB.getByIndex('chat_profiles', 'email_hash', emailHash);
     },
@@ -403,7 +418,9 @@
       const ready = await this.checkV3Tables();
       if (ready) {
         const { data, error } = await this.getClient().from('chat_profiles').select('*').eq('phone_hash', phoneHash).maybeSingle();
-        if (!error && data) { await LocalDB.put('chat_profiles', data); return data; }
+        if (error) return null;
+        if (data) { await LocalDB.put('chat_profiles', data); return data; }
+        return null;
       }
       return LocalDB.getByIndex('chat_profiles', 'phone_hash', phoneHash);
     },

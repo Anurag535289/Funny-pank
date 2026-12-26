@@ -12,7 +12,8 @@
   'use strict';
 
   const DEFAULT_PREFS = {
-    theme: 'dark', // 'dark' | 'light' | 'auto'
+    prefsVersion: 2,
+    theme: 'light', // Crisp WhatsApp Light default!
     accent: 'wa-green',
     wallpaper: 'doodle',
     customWallpaper: '',
@@ -20,7 +21,12 @@
     bubbleStyle: 'tails',
     enterToSend: true,
     lockPin: '',
+    notifSound: true,
+    notifPreview: true,
   };
+
+  const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
   const STATUS_GRADIENTS = [
     'linear-gradient(135deg,#00a884,#0284c7)',
@@ -39,31 +45,135 @@
   // WebRTC call state
   let pc = null;
   let localStream = null;
-  let activeCall = null; // { callId, peerId, peerName, callType, direction, startTs }
+  let activeCall = null;
   let callTimer = null;
   let ringInterval = null;
   let ringAudioCtx = null;
 
   function esc(s) { return window.AppUtils.escapeHtml(s); }
 
+  /* ---------------- NOTIFICATIONS & SOUND CHIME ENGINE ---------------- */
+  function playMessageChime() {
+    if (!prefs.notifSound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ringAudioCtx) ringAudioCtx = new AC();
+      if (ringAudioCtx.state === 'suspended') ringAudioCtx.resume().catch(() => {});
+      const t = ringAudioCtx.currentTime;
+      [[659.25, 0], [880, 0.08]].forEach(([freq, off]) => {
+        const osc = ringAudioCtx.createOscillator();
+        const g = ringAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t + off);
+        g.gain.setValueAtTime(0.001, t + off);
+        g.gain.linearRampToValueAtTime(0.11, t + off + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.22);
+        osc.connect(g);
+        g.connect(ringAudioCtx.destination);
+        osc.start(t + off);
+        osc.stop(t + off + 0.24);
+      });
+    } catch { /* ignore */ }
+  }
+
+  function updateNotifStatusUI() {
+    const btn = document.getElementById('set-notif-perm-btn');
+    if (!btn) return;
+    if (!('Notification' in window)) {
+      btn.textContent = 'Unsupported';
+      btn.disabled = true;
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      btn.textContent = '✓ Enabled';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold';
+    } else if (Notification.permission === 'denied') {
+      btn.textContent = 'Blocked in browser';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold';
+    } else {
+      btn.textContent = 'Enable';
+      btn.className = 'px-3 py-1.5 rounded-lg wa-accent-bg text-[11px] font-bold';
+    }
+  }
+
+  async function requestNotifPermission() {
+    if (!('Notification' in window)) {
+      return window.AppUtils.showToast('Browser notifications are not supported here.', 'info');
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      updateNotifStatusUI();
+      if (perm === 'granted') {
+        playMessageChime();
+        new Notification('Notifications Enabled', { body: 'You will get alerts for new messages & calls.', icon: './favicon.svg' });
+        window.AppUtils.showToast('Desktop notifications enabled!', 'success');
+      } else {
+        window.AppUtils.showToast('Notification permission was not granted.', 'info');
+      }
+    } catch {
+      window.AppUtils.showToast('Could not request notification permission.', 'error');
+    }
+  }
+
+  function notifyMessage({ senderName, preview, roomId }) {
+    playMessageChime();
+    const body = prefs.notifPreview ? (preview || 'New encrypted message') : 'New encrypted message';
+    if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        const n = new Notification(senderName || 'New message', { body, icon: './favicon.svg', tag: roomId || 'chat' });
+        n.onclick = () => {
+          window.focus();
+          if (roomId) window.ChatApp?.openRoom?.(roomId);
+          n.close();
+        };
+      } catch { /* ignore */ }
+    } else if (senderName) {
+      window.AppUtils.showToast(`${senderName}: ${body.slice(0, 60)}`, 'info');
+    }
+  }
+
+  function updateUnreadBadges(total) {
+    const n = Math.max(0, Number(total) || 0);
+    ['rail-unread-badge', 'mob-unread-badge'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = n > 99 ? '99+' : String(n);
+      el.classList.toggle('hidden', n === 0);
+      if (n > 0) {
+        el.classList.remove('unread-badge-pop');
+        void el.offsetWidth;
+        el.classList.add('unread-badge-pop');
+      }
+    });
+    if (document.getElementById('view-chat') && !document.getElementById('view-chat').classList.contains('hidden')) {
+      document.title = n > 0 ? `(${n}) Private Notes` : 'Private Notes';
+    }
+  }
+
   /* ---------------- THEME & CUSTOMIZATION ENGINE ---------------- */
   function loadLocalPrefs() {
     try {
       const saved = JSON.parse(localStorage.getItem('ps_v4_prefs') || '{}');
-      prefs = { ...DEFAULT_PREFS, ...saved };
+      // Upgrade older dark default to Light mode once
+      if (!saved.prefsVersion || saved.prefsVersion < 2) {
+        prefs = { ...DEFAULT_PREFS, ...saved, theme: 'light', prefsVersion: 2 };
+      } else {
+        prefs = { ...DEFAULT_PREFS, ...saved };
+      }
     } catch { prefs = { ...DEFAULT_PREFS }; }
     return prefs;
   }
 
   function applyPrefs(newPrefs) {
-    if (newPrefs) prefs = { ...DEFAULT_PREFS, ...prefs, ...newPrefs };
+    if (newPrefs) prefs = { ...DEFAULT_PREFS, ...prefs, ...newPrefs, prefsVersion: 2 };
     try { localStorage.setItem('ps_v4_prefs', JSON.stringify(prefs)); } catch { /* ignore */ }
     const shell = document.getElementById('view-chat');
     if (!shell) return;
 
     let resolvedTheme = prefs.theme;
     if (resolvedTheme === 'auto') {
-      resolvedTheme = window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      resolvedTheme = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     shell.setAttribute('data-theme', resolvedTheme);
     shell.setAttribute('data-accent', prefs.accent || 'wa-green');
@@ -79,15 +189,17 @@
       }
     });
 
-    // Update toggle buttons in UI
     const themeToggle = document.getElementById('wa-quick-theme-btn');
-    if (themeToggle) themeToggle.textContent = resolvedTheme === 'dark' ? '☀️' : '🌙';
+    if (themeToggle) {
+      themeToggle.innerHTML = resolvedTheme === 'dark' ? SUN_SVG : MOON_SVG;
+      themeToggle.title = resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    }
   }
 
   function getPrefs() { return prefs; }
 
   function toggleThemeQuick() {
-    const next = prefs.theme === 'light' ? 'dark' : 'light';
+    const next = prefs.theme === 'dark' ? 'light' : 'dark';
     applyPrefs({ theme: next });
     window.ChatApp?.saveThemePrefs?.(prefs);
     const sel = document.getElementById('set-theme-select');
@@ -694,6 +806,16 @@
       const track = localStream.getVideoTracks()[0];
       if (track) { track.enabled = !track.enabled; e.currentTarget.textContent = track.enabled ? '📹 Cam' : '🚫 Cam Off'; }
     });
+    // Notification controls
+    updateNotifStatusUI();
+    document.getElementById('set-notif-perm-btn')?.addEventListener('click', requestNotifPermission);
+    const sndTog = document.getElementById('set-notif-sound-toggle');
+    if (sndTog) { sndTog.checked = prefs.notifSound !== false; sndTog.addEventListener('change', () => applyPrefs({ notifSound: sndTog.checked })); }
+    const prvTog = document.getElementById('set-notif-preview-toggle');
+    if (prvTog) { prvTog.checked = prefs.notifPreview !== false; prvTog.addEventListener('change', () => applyPrefs({ notifPreview: prvTog.checked })); }
+    document.getElementById('set-notif-test-btn')?.addEventListener('click', () => {
+      notifyMessage({ senderName: 'PrankChat Test', preview: 'Notifications & chime are working perfectly!' });
+    });
   }
 
   window.WAExtras = {
@@ -710,5 +832,9 @@
     startCall,
     handleIncomingCallSignal,
     endCall,
+    playMessageChime,
+    notifyMessage,
+    updateUnreadBadges,
+    updateNotifStatusUI,
   };
 })(window);

@@ -294,50 +294,54 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 2: MULTI-METHOD SECRET PORTAL ("About Us")           -->
-  <!-- Login via Secret Key, Email+Password, or Mobile+Passcode  -->
-  <!-- Also supports legacy v1 media vault codes!                -->
+  <!-- VIEW 2: LIGHT WHATSAPP SIGN-IN PORTAL ("About Us")        -->
   <!-- ========================================================= -->
-  <div id="view-portal" class="hidden view-section min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 sm:p-6">
-    <div class="max-w-md w-full mx-auto flex items-center justify-between">
-      <button id="portal-back-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 text-sm font-semibold">← Back</button>
-      <span class="text-xs font-bold uppercase tracking-widest text-slate-500">Private Portal</span>
+  <div id="view-portal" class="hidden view-section min-h-screen bg-[#f0f2f5] text-[#111b21] flex flex-col justify-between p-4 sm:p-6">
+    <!-- WhatsApp-style top teal accent bar -->
+    <div class="fixed top-0 left-0 right-0 h-32 bg-[#00a884] pointer-events-none z-0"></div>
+
+    <div class="relative z-10 max-w-md w-full mx-auto flex items-center justify-between">
+      <button id="portal-back-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 border border-black/10 hover:bg-white text-[#111b21] text-sm font-semibold shadow-sm transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </button>
+      <span class="text-xs font-bold uppercase tracking-widest text-white/90">Private Access</span>
     </div>
 
-    <div class="max-w-md w-full mx-auto my-6">
-      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl">
+    <div class="relative z-10 max-w-md w-full mx-auto my-6">
+      <div class="bg-white border border-[#e9edef] rounded-3xl p-6 sm:p-8 shadow-xl">
         <div class="flex flex-col items-center text-center">
-          <button id="secret-lock-badge" type="button" aria-label="Vault Lock" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-600/25 mb-4 active:scale-95 transition">
-            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <button id="secret-lock-badge" type="button" aria-label="Vault Lock" class="w-16 h-16 rounded-2xl bg-[#008069] hover:bg-[#017561] flex items-center justify-center shadow-lg shadow-[#008069]/25 mb-4 active:scale-95 transition">
+            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
-          <h1 class="text-2xl font-black text-white">PrankChat Sign In</h1>
-          <p class="text-xs text-slate-400 mt-1">End-to-end encrypted messaging • Choose how to unlock</p>
+          <h1 class="text-2xl font-black text-[#111b21]">PrankChat</h1>
+          <p class="text-xs text-[#667781] mt-1">End-to-end encrypted messaging • Sign in to continue</p>
         </div>
 
         <!-- 3 Login Tabs -->
-        <div class="mt-5 flex gap-1 p-1 rounded-2xl bg-slate-950 border border-slate-800">
-          <button type="button" data-mode="code" class="portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">🔑 Key</button>
-          <button type="button" data-mode="email" class="portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">✉️ Email</button>
-          <button type="button" data-mode="phone" class="portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">📱 Mobile</button>
+        <div class="mt-5 flex gap-1 p-1 rounded-2xl bg-[#f0f2f5] border border-[#e9edef]">
+          <button type="button" data-mode="code" class="portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold bg-[#008069] text-white shadow-sm transition">Key / Vault</button>
+          <button type="button" data-mode="email" class="portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-[#667781] hover:text-[#111b21] transition">Email</button>
+          <button type="button" data-mode="phone" class="portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-[#667781] hover:text-[#111b21] transition">Mobile</button>
         </div>
 
         <!-- Pane 1: Secret Code / Legacy Vault -->
         <div id="portal-pane-code" class="mt-4">
           <form id="portal-code-form" class="space-y-3">
             <div class="relative">
-              <input id="portal-code-input" type="text" required autocomplete="off" spellcheck="false" placeholder="KEY-... or Vault Code" class="w-full px-4 py-3.5 pr-10 rounded-2xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-white font-mono text-sm" />
-              <button id="portal-clear-btn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm">✕</button>
+              <input id="portal-code-input" type="text" required autocomplete="off" spellcheck="false" placeholder="KEY-... or Vault Code" class="w-full px-4 py-3.5 pr-10 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] focus:border-[#008069] focus:bg-white outline-none text-[#111b21] font-mono text-sm transition" />
+              <button id="portal-clear-btn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#667781] hover:text-[#111b21] text-sm font-bold">✕</button>
             </div>
-            <button id="portal-submit-btn" type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">Unlock</button>
+            <button id="portal-submit-btn" type="submit" class="w-full py-3 rounded-2xl bg-[#008069] hover:bg-[#017561] text-white font-bold text-sm shadow-md transition">Unlock &amp; Continue</button>
           </form>
         </div>
 
         <!-- Pane 2: Email ID + Password -->
         <div id="portal-pane-email" class="hidden mt-4">
           <form id="portal-email-form" class="space-y-3">
-            <input id="portal-email-input" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-white text-sm" />
-            <input id="portal-email-pass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-white text-sm" />
-            <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">Sign In with Email</button>
+            <input id="portal-email-input" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] focus:border-[#008069] focus:bg-white outline-none text-[#111b21] text-sm transition" />
+            <input id="portal-email-pass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-4 py-3 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] focus:border-[#008069] focus:bg-white outline-none text-[#111b21] text-sm transition" />
+            <button type="submit" class="w-full py-3 rounded-2xl bg-[#008069] hover:bg-[#017561] text-white font-bold text-sm shadow-md transition">Sign In with Email</button>
           </form>
         </div>
 
@@ -345,132 +349,162 @@
         <div id="portal-pane-phone" class="hidden mt-4">
           <form id="portal-phone-form" class="space-y-3">
             <div class="flex gap-2">
-              <input id="portal-phone-cc" type="text" value="+91" maxlength="5" class="w-20 px-3 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white font-mono text-sm text-center outline-none" />
-              <input id="portal-phone-input" type="tel" required placeholder="98765 43210" class="flex-1 px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-white text-sm" />
+              <input id="portal-phone-cc" type="text" value="+91" maxlength="5" class="w-20 px-3 py-3 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] text-[#111b21] font-mono text-sm text-center outline-none" />
+              <input id="portal-phone-input" type="tel" required placeholder="98765 43210" class="flex-1 px-4 py-3 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] focus:border-[#008069] focus:bg-white outline-none text-[#111b21] text-sm transition" />
             </div>
-            <input id="portal-phone-pass" type="password" required minlength="6" placeholder="Your secret passcode" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-white text-sm" />
-            <p class="text-[10px] text-slate-500 leading-tight">Zero-cost E2EE phone login (no paid SMS OTP required).</p>
-            <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">Sign In with Mobile</button>
+            <input id="portal-phone-pass" type="password" required minlength="6" placeholder="Your secret passcode" class="w-full px-4 py-3 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] focus:border-[#008069] focus:bg-white outline-none text-[#111b21] text-sm transition" />
+            <p class="text-[11px] text-[#667781] leading-tight">Zero-cost encrypted phone login (no paid SMS OTP required).</p>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-[#008069] hover:bg-[#017561] text-white font-bold text-sm shadow-md transition">Sign In with Mobile</button>
           </form>
         </div>
 
-        <p id="portal-error-msg" class="hidden mt-3 text-xs text-rose-400 font-medium text-center"></p>
+        <p id="portal-error-msg" class="hidden mt-3 text-xs text-rose-600 font-semibold text-center bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
 
-        <div class="mt-5 pt-5 border-t border-slate-800 text-center">
-          <p class="text-xs text-slate-400 mb-2.5">New here? Create your free encrypted account:</p>
-          <button id="open-create-profile-btn" type="button" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold text-sm transition">
-            ✨ Create Account (Key / Email / Mobile)
+        <div class="mt-5 pt-5 border-t border-[#e9edef] text-center space-y-2.5">
+          <p class="text-xs text-[#667781]">New here? Create your free encrypted account:</p>
+          <button id="open-create-profile-btn" type="button" class="w-full py-3 rounded-2xl bg-[#e7f8f3] hover:bg-[#d3f2e8] border border-[#00a884]/30 text-[#008069] font-bold text-sm transition">
+            Create New Account
+          </button>
+          <button id="portal-reset-cache-btn" type="button" class="text-[11px] text-[#667781] hover:text-[#008069] underline transition">
+            Stuck logging in? Clear old browser cache
           </button>
         </div>
       </div>
     </div>
 
-    <p class="text-center text-[11px] text-slate-600">Client-side AES-GCM-256 • Private keys never leave your device</p>
+    <p class="relative z-10 text-center text-[11px] text-[#667781]">Client-side AES-GCM-256 Encryption • Free &amp; Private</p>
   </div>
 
-  <!-- CREATE ACCOUNT MODAL (Secret Key + optional Email + optional Mobile) -->
-  <div id="create-profile-modal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 text-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+  <!-- CREATE ACCOUNT MODAL (Light) -->
+  <div id="create-profile-modal" class="hidden fixed inset-0 z-[165] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-extrabold">Create Encrypted Account</h3>
-        <button type="button" data-close-modal="create-profile-modal" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+        <button type="button" data-close-modal="create-profile-modal" class="w-8 h-8 rounded-full bg-[#f0f2f5] hover:bg-[#e2e6ea] text-[#54656f] font-bold">✕</button>
       </div>
       <form id="create-profile-form" class="space-y-3">
-        <input id="new-profile-name" type="text" required maxlength="32" placeholder="Display Name (e.g. Kabir)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 outline-none focus:border-emerald-500 text-sm" />
+        <input id="new-profile-name" type="text" required maxlength="32" placeholder="Display Name (e.g. Kabir)" class="w-full px-4 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] outline-none focus:border-[#008069] focus:bg-white text-sm" />
         <div class="grid grid-cols-2 gap-2.5">
-          <input id="new-profile-emoji" type="text" maxlength="4" value="😎" title="Avatar Emoji" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 outline-none text-center text-lg" />
-          <input id="new-profile-color" type="color" value="#00a884" title="Avatar Color" class="w-full h-[46px] rounded-xl bg-slate-950 border border-slate-700 p-1 cursor-pointer" />
+          <input id="new-profile-emoji" type="text" maxlength="4" value="😎" title="Avatar Emoji" class="px-3 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] outline-none text-center text-lg" />
+          <input id="new-profile-color" type="color" value="#008069" title="Avatar Color" class="w-full h-[46px] rounded-xl bg-[#f0f2f5] border border-[#d9dee2] p-1 cursor-pointer" />
         </div>
         <div class="pt-1">
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Email ID (optional — for Email login &amp; friend search)</label>
-          <input id="new-profile-email" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-emerald-500" />
+          <label class="block text-[11px] font-bold uppercase text-[#667781] mb-1">Email ID (optional)</label>
+          <input id="new-profile-email" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-sm outline-none focus:border-[#008069] focus:bg-white" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Mobile Number (optional — for Mobile login &amp; friend search)</label>
+          <label class="block text-[11px] font-bold uppercase text-[#667781] mb-1">Mobile Number (optional)</label>
           <div class="flex gap-2">
-            <input id="new-profile-cc" type="text" value="+91" maxlength="5" class="w-16 px-2 py-2.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-sm text-center" />
-            <input id="new-profile-phone" type="tel" placeholder="98765 43210" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-emerald-500" />
+            <input id="new-profile-cc" type="text" value="+91" maxlength="5" class="w-16 px-2 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] font-mono text-sm text-center" />
+            <input id="new-profile-phone" type="tel" placeholder="98765 43210" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-sm outline-none focus:border-[#008069] focus:bg-white" />
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Password / Secret Login Key</label>
+          <label class="block text-[11px] font-bold uppercase text-[#667781] mb-1">Password / Secret Login Key</label>
           <div class="flex gap-2">
-            <input id="new-profile-secret" type="text" required minlength="6" autocomplete="off" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-emerald-300 outline-none focus:border-emerald-500" />
-            <button id="gen-custom-secret-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0">↻ Key</button>
+            <input id="new-profile-secret" type="text" required minlength="6" autocomplete="off" class="flex-1 px-3 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] font-mono text-xs text-[#008069] font-semibold outline-none focus:border-[#008069]" />
+            <button id="gen-custom-secret-btn" type="button" class="px-3 py-2 rounded-xl bg-[#f0f2f5] hover:bg-[#e2e6ea] text-[#111b21] text-xs font-bold shrink-0">New Key</button>
           </div>
-          <p class="text-[11px] text-amber-300/90 mt-1">⚠️ Save this password/key! Because chat is E2EE, nobody can reset lost keys.</p>
+          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5">Save this password/key! Nobody can reset lost E2EE keys.</p>
         </div>
-        <p id="create-profile-error" class="hidden text-xs text-rose-400"></p>
-        <button id="create-profile-submit" type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">Create Encrypted Account</button>
+        <p id="create-profile-error" class="hidden text-xs text-rose-600 font-semibold"></p>
+        <button id="create-profile-submit" type="submit" class="w-full py-3 rounded-2xl bg-[#008069] hover:bg-[#017561] text-white font-bold text-sm shadow-md transition">Create Encrypted Account</button>
       </form>
     </div>
   </div>
 
-  <!-- APP LOCK PIN MODAL -->
-  <div id="app-lock-modal" class="hidden fixed inset-0 z-[195] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
-      <div class="text-4xl mb-2">🔐</div>
+  <!-- APP LOCK PIN MODAL (Light) -->
+  <div id="app-lock-modal" class="hidden fixed inset-0 z-[195] bg-[#f0f2f5]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#e7f8f3] text-[#008069] flex items-center justify-center mb-3">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
       <h3 class="text-lg font-extrabold">Chat Locked</h3>
-      <p class="text-xs text-slate-400 mt-1">Enter your 4–6 digit Chat Lock PIN</p>
+      <p class="text-xs text-[#667781] mt-1">Enter your 4–6 digit Chat Lock PIN</p>
       <form id="app-lock-form" class="mt-4 space-y-3">
-        <input id="app-lock-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-xl font-mono tracking-widest outline-none focus:border-emerald-500" />
-        <p id="app-lock-error" class="hidden text-xs text-rose-400"></p>
+        <input id="app-lock-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-center text-xl font-mono tracking-widest outline-none focus:border-[#008069]" />
+        <p id="app-lock-error" class="hidden text-xs text-rose-600 font-semibold"></p>
         <div class="flex gap-2">
-          <button id="app-lock-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-bold">Exit</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-xs font-bold">Unlock</button>
+          <button id="app-lock-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-[#f0f2f5] text-xs font-bold">Exit</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#008069] text-white text-xs font-bold">Unlock</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 3: FULL WHATSAPP WEB / MOBILE v4 SHELL               -->
+  <!-- VIEW 3: CRISP LIGHT WHATSAPP WEB / MOBILE SHELL           -->
   <!-- ========================================================= -->
-  <div id="view-chat" data-theme="dark" data-accent="wa-green" data-font="md" data-bubble="tails" class="hidden view-section chat-shell-height w-full flex flex-col md:flex-row wa-bg overflow-hidden">
+  <div id="view-chat" data-theme="light" data-accent="wa-green" data-font="md" data-bubble="tails" class="hidden view-section chat-shell-height w-full flex flex-col md:flex-row wa-bg overflow-hidden">
 
-    <!-- DESKTOP LEFT NAVIGATION RAIL (WhatsApp Web style) -->
-    <nav class="hidden md:flex w-[62px] h-full flex-col items-center justify-between py-3 wa-rail border-r shrink-0">
+    <!-- DESKTOP LEFT NAVIGATION RAIL (Sharp Vector SVG Icons) -->
+    <nav class="hidden md:flex w-[64px] h-full flex-col items-center justify-between py-3 wa-rail border-r shrink-0">
       <div class="flex flex-col items-center gap-2">
-        <button type="button" data-wa-tab="chats" class="rail-btn active" title="Chats">💬</button>
-        <button type="button" data-wa-tab="status" class="rail-btn" title="Status / Stories (24h)">🟢</button>
-        <button type="button" data-wa-tab="broadcasts" class="rail-btn" title="Broadcast Lists">📢</button>
-        <button type="button" data-wa-tab="calls" class="rail-btn" title="Calls (WebRTC)">📞</button>
-        <button type="button" data-wa-tab="reels" class="rail-btn" title="Reels & Shorts Feed">🎬</button>
+        <button type="button" data-wa-tab="chats" class="rail-btn active" title="Chats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span id="rail-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#25d366] text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
+        </button>
+        <button type="button" data-wa-tab="status" class="rail-btn" title="Status (24h Stories)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" data-wa-tab="broadcasts" class="rail-btn" title="Broadcast Lists">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        </button>
+        <button type="button" data-wa-tab="calls" class="rail-btn" title="Calls (WebRTC)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+        <button type="button" data-wa-tab="reels" class="rail-btn" title="Reels & Shorts Feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M2 8h20M7 2l3 6M14 2l3 6"/><polygon points="10 12 16 15 10 18 10 12" fill="currentColor" stroke="none"/></svg>
+        </button>
       </div>
       <div class="flex flex-col items-center gap-2">
-        <button id="wa-quick-theme-btn" type="button" class="rail-btn" title="Toggle Dark / Light Mode">☀️</button>
-        <button type="button" data-wa-tab="settings" class="rail-btn" title="Customization & Privacy Settings">⚙️</button>
-        <button id="chat-profile-btn" type="button" class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-base border wa-border" title="My Profile, ID & Secret Key">
-          <span id="chat-my-avatar" class="w-9 h-9 rounded-full flex items-center justify-center">😎</span>
+        <button id="wa-quick-theme-btn" type="button" class="rail-btn" title="Switch Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" data-wa-tab="settings" class="rail-btn" title="Customization, Notifications & Privacy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="chat-profile-btn" type="button" class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-base border wa-border shadow-sm hover:scale-105 transition" title="My Profile, ID & Secret Key">
+          <span id="chat-my-avatar" class="w-9 h-9 rounded-full flex items-center justify-center text-white">😎</span>
         </button>
       </div>
     </nav>
 
-    <!-- SIDEBAR (Hosts active tab: Chats / Status / Broadcasts / Calls / Settings) -->
-    <aside id="chat-sidebar" class="w-full md:w-[340px] lg:w-[375px] flex-1 md:flex-none md:h-full flex flex-col wa-panel md:border-r min-h-0 shrink-0">
-      <!-- Shared Compact Sidebar Top Header -->
+    <!-- SIDEBAR -->
+    <aside id="chat-sidebar" class="w-full md:w-[360px] lg:w-[396px] flex-1 md:flex-none md:h-full flex flex-col wa-panel md:border-r min-h-0 shrink-0">
       <div class="px-3.5 py-2.5 wa-header border-b flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0 flex-1">
-          <span id="chat-my-name" class="font-bold text-sm truncate block">User</span>
+          <span id="chat-my-name" class="font-extrabold text-[15px] truncate block">User</span>
           <div class="flex items-center gap-1.5 min-w-0">
-            <button id="chat-copy-my-id-btn" type="button" class="text-[11px] font-mono wa-accent-text truncate" title="Tap to copy Unique ID"><span id="chat-my-id">HP-0000-0000</span> 📋</button>
+            <button id="chat-copy-my-id-btn" type="button" class="text-[11px] font-mono wa-accent-text font-semibold truncate hover:underline inline-flex items-center gap-1" title="Tap to copy Unique ID">
+              <span id="chat-my-id">HP-0000-0000</span>
+              <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
             <span id="chat-sync-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0"></span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="chat-new-btn" type="button" class="px-2.5 py-1.5 rounded-xl wa-accent-bg text-xs font-black">+ New</button>
-          <button id="chat-panic-exit-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold" title="Instant Panic Exit">Exit</button>
+          <button id="chat-new-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl wa-accent-bg text-xs font-bold shadow-sm transition hover:scale-105 active:scale-95">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            New
+          </button>
+          <button id="chat-panic-exit-btn" type="button" class="p-2 rounded-xl bg-rose-500/12 hover:bg-rose-600 text-rose-600 hover:text-white transition" title="Instant Panic Exit to Prank Site">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
         </div>
       </div>
 
-      <div id="chat-local-banner" class="hidden px-3 py-1.5 bg-amber-500/15 border-b border-amber-500/25 text-[11px] text-amber-300 leading-tight">
-        Local mode. Run <code class="font-mono font-bold">supabase-v4-setup.sql</code> in Supabase SQL Editor for live cross-device sync.
+      <div id="chat-local-banner" class="hidden px-3 py-1.5 bg-amber-50 border-b border-amber-200 text-[11px] text-amber-800 leading-tight">
+        Local mode active. Run <code class="font-mono font-bold">supabase-v4-setup.sql</code> in Supabase SQL Editor for live sync.
       </div>
 
       <!-- TAB: CHATS -->
       <div id="sb-tab-chats" class="flex-1 flex flex-col min-h-0">
         <div class="px-3 pt-2.5 pb-1.5 flex items-center gap-2 shrink-0">
-          <input id="chat-sidebar-search" type="search" placeholder="Search chats..." class="flex-1 px-3 py-2 rounded-xl wa-input border text-xs outline-none" />
+          <div class="relative flex-1">
+            <svg class="w-3.5 h-3.5 wa-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="chat-sidebar-search" type="search" placeholder="Search or start new chat" class="w-full pl-8 pr-3 py-2 rounded-xl wa-input border text-xs outline-none focus:ring-1 focus:ring-[#008069]" />
+          </div>
           <select id="chat-autolock-select" title="Auto-lock idle session" class="px-2 py-2 rounded-xl wa-input border text-[11px] wa-muted outline-none">
             <option value="0">Off</option>
             <option value="5">5m</option>
@@ -478,50 +512,69 @@
           </select>
         </div>
         <div class="px-2.5 pb-2 flex gap-1 overflow-x-auto no-scrollbar shrink-0">
-          <button type="button" data-filter="all" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-accent-bg whitespace-nowrap">All</button>
-          <button type="button" data-filter="unread" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap">Unread</button>
-          <button type="button" data-filter="favorites" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap">Favorites</button>
-          <button type="button" data-filter="groups" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap">Groups</button>
-          <button type="button" data-filter="channels" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap">Channels</button>
-          <button type="button" data-filter="archived" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap">Archived</button>
+          <button type="button" data-filter="all" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-accent-bg whitespace-nowrap transition">All</button>
+          <button type="button" data-filter="unread" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap transition">Unread</button>
+          <button type="button" data-filter="favorites" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap transition">Favorites</button>
+          <button type="button" data-filter="groups" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap transition">Groups</button>
+          <button type="button" data-filter="channels" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap transition">Channels</button>
+          <button type="button" data-filter="archived" class="chat-filter-pill px-2 py-1 rounded-full text-[10.5px] font-bold wa-card wa-muted whitespace-nowrap transition">Archived</button>
         </div>
         <div id="chat-rooms-list" class="flex-1 overflow-y-auto min-h-0"></div>
       </div>
 
-      <!-- TAB: STATUS / STORIES -->
-      <div id="sb-tab-status" class="hidden flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
+      <!-- TAB: STATUS -->
+      <div id="sb-tab-status" class="hidden flex-1 overflow-y-auto p-3.5 space-y-3 min-h-0">
         <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-sm">Status (24h Stories)</h3>
-          <button type="button" onclick="document.getElementById('create-status-modal').classList.remove('hidden')" class="px-2.5 py-1 rounded-lg wa-accent-bg text-[11px] font-bold">+ Add</button>
+          <h3 class="font-extrabold text-base">Status</h3>
+          <button type="button" onclick="document.getElementById('create-status-modal').classList.remove('hidden')" class="px-3 py-1.5 rounded-xl wa-accent-bg text-[11px] font-bold shadow-sm">+ Add Status</button>
         </div>
-        <div id="status-my-card" class="p-3 rounded-2xl wa-card border wa-border flex items-center gap-3 cursor-pointer"></div>
+        <div id="status-my-card" class="p-3 rounded-2xl wa-card border wa-border flex items-center gap-3 cursor-pointer hover:shadow-sm transition"></div>
         <p class="text-[11px] font-bold uppercase tracking-wider wa-muted px-1">Recent Updates</p>
         <div id="status-list-container" class="space-y-1"></div>
       </div>
 
       <!-- TAB: BROADCAST LISTS -->
-      <div id="sb-tab-broadcasts" class="hidden flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
+      <div id="sb-tab-broadcasts" class="hidden flex-1 overflow-y-auto p-3.5 space-y-3 min-h-0">
         <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-sm">Broadcast Lists</h3>
-          <button type="button" onclick="document.getElementById('create-broadcast-modal').classList.remove('hidden')" class="px-2.5 py-1 rounded-lg wa-accent-bg text-[11px] font-bold">+ New List</button>
+          <h3 class="font-extrabold text-base">Broadcast Lists</h3>
+          <button type="button" onclick="document.getElementById('create-broadcast-modal').classList.remove('hidden')" class="px-3 py-1.5 rounded-xl wa-accent-bg text-[11px] font-bold shadow-sm">+ New List</button>
         </div>
         <div id="broadcast-list-container" class="space-y-2.5"></div>
       </div>
 
       <!-- TAB: CALLS -->
-      <div id="sb-tab-calls" class="hidden flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
-        <h3 class="font-extrabold text-sm">Calls (Free WebRTC)</h3>
+      <div id="sb-tab-calls" class="hidden flex-1 overflow-y-auto p-3.5 space-y-3 min-h-0">
+        <h3 class="font-extrabold text-base">Calls</h3>
         <div id="calls-list-container" class="space-y-1"></div>
       </div>
 
-      <!-- TAB: SETTINGS & FULL CUSTOMIZATION -->
-      <div id="sb-tab-settings" class="hidden flex-1 overflow-y-auto p-3.5 space-y-4 min-h-0">
-        <h3 class="font-extrabold text-base">Customize &amp; Privacy</h3>
+      <!-- TAB: SETTINGS (Includes Real Notifications!) -->
+      <div id="sb-tab-settings" class="hidden flex-1 overflow-y-auto p-3.5 space-y-3.5 min-h-0">
+        <h3 class="font-extrabold text-base">Settings &amp; Customize</h3>
+
+        <!-- Real Notifications Card -->
+        <div class="p-3.5 rounded-2xl wa-card border wa-border space-y-2.5">
+          <p class="text-[11px] font-bold uppercase wa-muted">Notifications</p>
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>Desktop Alerts</span>
+            <button id="set-notif-perm-btn" type="button" class="px-3 py-1.5 rounded-lg wa-accent-bg text-[11px] font-bold">Enable</button>
+          </div>
+          <label class="flex items-center justify-between text-xs font-semibold">
+            <span>Message Sound Chime</span>
+            <input id="set-notif-sound-toggle" type="checkbox" checked class="accent-[#008069] w-4 h-4" />
+          </label>
+          <label class="flex items-center justify-between text-xs font-semibold">
+            <span>Show Message Preview</span>
+            <input id="set-notif-preview-toggle" type="checkbox" checked class="accent-[#008069] w-4 h-4" />
+          </label>
+          <button id="set-notif-test-btn" type="button" class="w-full py-2 rounded-xl wa-accent-soft text-xs font-bold">Test Notification &amp; Sound</button>
+        </div>
+
         <div class="p-3.5 rounded-2xl wa-card border wa-border space-y-2.5">
           <p class="text-[11px] font-bold uppercase wa-muted">Appearance</p>
           <label class="flex items-center justify-between text-xs font-semibold">
             <span>Theme</span>
-            <select id="set-theme-select" class="px-2.5 py-1.5 rounded-lg wa-input border text-xs"><option value="dark">🌙 Dark</option><option value="light">☀️ Light</option><option value="auto">🔄 Auto</option></select>
+            <select id="set-theme-select" class="px-2.5 py-1.5 rounded-lg wa-input border text-xs"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select>
           </label>
           <label class="flex items-center justify-between text-xs font-semibold">
             <span>Accent Color</span>
@@ -531,10 +584,7 @@
             <span>Wallpaper</span>
             <select id="set-wallpaper-select" class="px-2.5 py-1.5 rounded-lg wa-input border text-xs"><option value="doodle">Classic Doodle</option><option value="clean">Solid Clean</option><option value="gradient">Soft Gradient</option><option value="stars">Midnight Stars</option><option value="dots">Geometric Dots</option><option value="custom">Custom Photo</option></select>
           </label>
-          <label class="block text-center py-2 rounded-xl wa-accent-soft text-xs font-bold cursor-pointer">
-            🖼️ Upload Custom Wallpaper
-            <input id="set-custom-wp-input" type="file" accept="image/*" class="sr-only" />
-          </label>
+          <label class="block text-center py-2 rounded-xl wa-accent-soft text-xs font-bold cursor-pointer">Upload Custom Wallpaper<input id="set-custom-wp-input" type="file" accept="image/*" class="sr-only" /></label>
           <label class="flex items-center justify-between text-xs font-semibold">
             <span>Font Size</span>
             <select id="set-font-select" class="px-2.5 py-1.5 rounded-lg wa-input border text-xs"><option value="sm">Small</option><option value="md">Normal</option><option value="lg">Large</option><option value="xl">Extra Large</option></select>
@@ -545,13 +595,13 @@
           </label>
           <label class="flex items-center justify-between text-xs font-semibold">
             <span>Enter sends message</span>
-            <input id="set-enter-send-toggle" type="checkbox" checked class="accent-emerald-500 w-4 h-4" />
+            <input id="set-enter-send-toggle" type="checkbox" checked class="accent-[#008069] w-4 h-4" />
           </label>
         </div>
 
         <div class="p-3.5 rounded-2xl wa-card border wa-border space-y-2.5">
-          <p class="text-[11px] font-bold uppercase wa-muted">My Profile</p>
-          <label class="block text-center py-2 rounded-xl bg-black/15 text-xs font-bold cursor-pointer">📷 Upload Profile Photo<input id="set-avatar-upload" type="file" accept="image/*" class="sr-only" /></label>
+          <p class="text-[11px] font-bold uppercase wa-muted">Profile &amp; Privacy</p>
+          <label class="block text-center py-2 rounded-xl bg-black/5 text-xs font-bold cursor-pointer">Upload Profile Photo<input id="set-avatar-upload" type="file" accept="image/*" class="sr-only" /></label>
           <input id="set-profile-name" type="text" placeholder="Display Name" class="w-full px-3 py-2 rounded-xl wa-input border text-xs" />
           <input id="set-profile-emoji" type="text" placeholder="Emoji" maxlength="4" class="w-full px-3 py-2 rounded-xl wa-input border text-xs text-center" />
           <input id="set-profile-bio" type="text" placeholder="About / Bio" class="w-full px-3 py-2 rounded-xl wa-input border text-xs" />
@@ -561,7 +611,7 @@
           </label>
           <label class="flex items-center justify-between text-xs font-semibold">
             <span>Read Receipts (Blue ticks)</span>
-            <input id="set-privacy-read" type="checkbox" checked class="accent-emerald-500 w-4 h-4" />
+            <input id="set-privacy-read" type="checkbox" checked class="accent-[#008069] w-4 h-4" />
           </label>
           <button id="set-profile-save-btn" type="button" class="w-full py-2.5 rounded-xl wa-accent-bg text-xs font-bold">Save Profile &amp; Privacy</button>
         </div>
@@ -576,7 +626,7 @@
       </div>
     </aside>
 
-    <!-- ALL-CHATS VERTICAL REELS FEED VIEW (Full-Stage) -->
+    <!-- ALL-CHATS VERTICAL REELS FEED VIEW -->
     <section id="chat-reels-stage-view" class="hidden flex-1 h-full bg-black flex flex-col min-w-0 min-h-0">
       <div id="all-reels-feed-stage" class="flex-1 reels-snap-container"></div>
     </section>
@@ -584,90 +634,107 @@
     <!-- MAIN CHAT AREA -->
     <main id="chat-main" class="hidden md:flex flex-1 h-full flex-col wa-bg min-w-0 min-h-0 relative">
       <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center wa-wallpaper">
-        <div class="w-20 h-20 rounded-3xl wa-card border wa-border flex items-center justify-center text-4xl mb-4 shadow-xl">💬</div>
+        <div class="w-20 h-20 rounded-3xl wa-panel border wa-border flex items-center justify-center mb-4 shadow-md wa-accent-text">
+          <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
         <h2 class="text-xl font-black">PrankChat Web</h2>
-        <p class="text-sm wa-muted max-w-sm mt-2">Select a chat, create a Group or Broadcast list, share Polls / Voice Notes / Docs, or paste any Instagram Reel or YouTube Short to watch it right here!</p>
+        <p class="text-sm wa-muted max-w-sm mt-2">Select a chat, create a Group or Broadcast list, share Polls / Voice Notes / Docs, or paste any Instagram Reel or YouTube Short to watch it right here.</p>
       </div>
 
       <div id="chat-active-pane" class="hidden flex-1 flex flex-col h-full min-h-0">
-        <!-- Header -->
+        <!-- Header with crisp SVG buttons -->
         <div class="px-3 sm:px-4 py-2 wa-header border-b flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <button id="chat-back-list-btn" type="button" class="md:hidden p-1.5 rounded-xl wa-hover text-lg leading-none">←</button>
+            <button id="chat-back-list-btn" type="button" class="md:hidden p-1.5 rounded-xl wa-hover">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
             <button id="chat-info-open-btn" type="button" class="flex items-center gap-2.5 min-w-0 text-left flex-1">
-              <div id="chat-active-avatar" class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-xl shrink-0">🙂</div>
+              <div id="chat-active-avatar" class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-xl shrink-0 text-white shadow-sm">🙂</div>
               <div class="min-w-0">
                 <h3 id="chat-active-name" class="font-bold text-sm truncate">Chat</h3>
                 <p id="chat-active-status" class="text-[11px] wa-muted truncate">E2E Encrypted</p>
-                <p id="chat-typing-indicator" class="hidden text-[11px] text-emerald-400 font-semibold italic"></p>
+                <p id="chat-typing-indicator" class="hidden text-[11px] text-[#008069] font-semibold italic flex items-center"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span> typing...</p>
               </div>
             </button>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="chat-voice-call-btn" type="button" class="p-2 rounded-xl wa-hover text-sm" title="Voice Call (WebRTC)">📞</button>
-            <button id="chat-video-call-btn" type="button" class="p-2 rounded-xl wa-hover text-sm" title="Video Call (WebRTC)">📹</button>
-            <button id="chat-reels-feed-btn" type="button" class="relative px-2 py-1.5 rounded-xl wa-hover text-xs font-bold text-pink-400" title="Watch chat Reels">
-              🎬 <span id="chat-reels-count" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-pink-500 text-white text-[9px]">0</span>
+          <div class="flex items-center gap-0.5 shrink-0 wa-muted">
+            <button id="chat-voice-call-btn" type="button" class="wa-icon-btn p-2 rounded-xl wa-hover" title="Voice Call (WebRTC)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             </button>
-            <button id="chat-verify-btn" type="button" class="hidden sm:inline-flex p-2 rounded-xl wa-hover text-sm" title="Verify E2EE Safety Number">🛡️</button>
-            <button id="chat-search-toggle-btn" type="button" class="p-2 rounded-xl wa-hover text-sm" title="Search messages">🔍</button>
+            <button id="chat-video-call-btn" type="button" class="wa-icon-btn p-2 rounded-xl wa-hover" title="Video Call (WebRTC)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </button>
+            <button id="chat-reels-feed-btn" type="button" class="relative wa-icon-btn p-2 rounded-xl wa-hover text-pink-600" title="Watch chat Reels">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M2 8h20"/><polygon points="10 12 16 15 10 18 10 12" fill="currentColor" stroke="none"/></svg>
+              <span id="chat-reels-count" class="hidden absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-pink-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button id="chat-verify-btn" type="button" class="hidden sm:inline-flex wa-icon-btn p-2 rounded-xl wa-hover" title="Verify E2EE Safety Number">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </button>
+            <button id="chat-search-toggle-btn" type="button" class="wa-icon-btn p-2 rounded-xl wa-hover" title="Search messages">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </button>
           </div>
         </div>
 
-        <!-- Pinned Banner -->
         <button id="chat-pinned-banner" type="button" class="hidden px-4 py-1.5 wa-panel border-b wa-border flex items-center gap-2 text-xs text-left shrink-0">
-          <span>📌</span><span id="chat-pinned-text" class="truncate wa-muted flex-1"></span>
+          <svg class="w-3.5 h-3.5 wa-accent-text shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>
+          <span id="chat-pinned-text" class="truncate wa-muted flex-1"></span>
         </button>
 
-        <!-- Search bar -->
         <div id="chat-search-bar" class="hidden px-3 py-2 wa-panel border-b wa-border shrink-0">
           <input id="chat-search-input" type="search" placeholder="Search decrypted messages..." class="w-full px-3 py-2 rounded-xl wa-input border text-xs outline-none" />
         </div>
 
-        <!-- Messages -->
         <div id="chat-messages-scroll" class="flex-1 overflow-y-auto py-3 wa-wallpaper min-h-0"></div>
 
-        <!-- Read-only announcement channel notice -->
         <div id="chat-channel-readonly-bar" class="hidden px-4 py-3 wa-header border-t wa-border text-center text-xs wa-muted shrink-0">
-          📣 Only channel admins can send messages here. You can still react &amp; vote!
+          Only channel admins can send messages here. You can still react &amp; vote.
         </div>
 
-        <!-- Compose wrap -->
         <div id="chat-compose-wrap" class="shrink-0">
           <div id="chat-compose-banner" class="hidden px-3 py-2 wa-panel border-t wa-border flex items-center gap-2"></div>
-          <div id="chat-recording-bar" class="hidden px-4 py-2.5 bg-rose-950/90 border-t border-rose-500/30 flex items-center justify-between gap-3">
-            <span class="text-xs font-bold text-rose-200 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Recording <span id="chat-record-time" class="font-mono">0:00</span></span>
+          <div id="chat-recording-bar" class="hidden px-4 py-2.5 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-3">
+            <span class="text-xs font-bold text-rose-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Recording <span id="chat-record-time" class="font-mono">0:00</span></span>
             <div class="flex gap-2">
-              <button id="chat-rec-cancel-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs font-semibold">Cancel</button>
-              <button id="chat-rec-send-btn" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Send</button>
+              <button id="chat-rec-cancel-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold">Cancel</button>
+              <button id="chat-rec-send-btn" type="button" class="px-3 py-1 rounded-lg bg-[#008069] text-white text-xs font-bold">Send</button>
             </div>
           </div>
-          <div id="chat-emoji-popover" class="hidden fixed bottom-20 right-4 z-[140] w-72 max-h-60 overflow-y-auto p-2.5 rounded-2xl wa-card border wa-border shadow-2xl">
+          <div id="chat-emoji-popover" class="hidden fixed bottom-20 right-4 z-[140] w-72 max-h-60 overflow-y-auto p-2.5 rounded-2xl wa-panel border wa-border shadow-2xl">
             <div id="chat-emoji-grid" class="grid grid-cols-8 gap-0.5"></div>
           </div>
-          <div class="px-2 sm:px-3 py-2 wa-header border-t wa-border flex items-end gap-1.5">
-            <button id="chat-rich-btn" type="button" class="p-2 rounded-full wa-hover text-lg leading-none shrink-0" title="Poll, Location, Contact or Prank Card">➕</button>
-            <label class="p-2 rounded-full wa-hover cursor-pointer text-lg leading-none shrink-0" title="Attach Image, Video or Document">
-              📎
+          <div class="px-2 sm:px-3 py-2 wa-header border-t wa-border flex items-end gap-1.5 wa-muted">
+            <button id="chat-rich-btn" type="button" class="wa-icon-btn p-2 rounded-full wa-hover shrink-0" title="Poll, Location, Contact or Prank Card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <label class="wa-icon-btn p-2 rounded-full wa-hover cursor-pointer shrink-0" title="Attach Image, Video or Document">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               <input id="chat-attach-input" type="file" class="sr-only" />
             </label>
-            <button id="chat-emoji-btn" type="button" class="p-2 rounded-full wa-hover text-lg leading-none shrink-0" title="Emoji">😊</button>
-            <textarea id="chat-compose-input" rows="1" placeholder="Message (*bold* _italic_), or paste Reel/Short..." class="flex-1 px-3.5 py-2.5 rounded-2xl wa-input border text-sm outline-none resize-none max-h-[120px]"></textarea>
-            <button id="chat-mic-btn" type="button" class="p-2 rounded-full wa-hover text-lg leading-none shrink-0" title="Voice Note">🎤</button>
-            <button id="chat-send-btn" type="button" class="w-10 h-10 rounded-full wa-accent-bg font-black flex items-center justify-center shrink-0 transition" title="Send">➤</button>
+            <button id="chat-emoji-btn" type="button" class="wa-icon-btn p-2 rounded-full wa-hover shrink-0" title="Emoji">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <textarea id="chat-compose-input" rows="1" placeholder="Type a message or paste Reel / Short..." class="flex-1 px-4 py-2.5 rounded-2xl wa-input border text-sm outline-none resize-none max-h-[120px] focus:ring-1 focus:ring-[#008069]"></textarea>
+            <button id="chat-mic-btn" type="button" class="wa-icon-btn p-2 rounded-full wa-hover shrink-0" title="Voice Note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <button id="chat-send-btn" type="button" class="w-10 h-10 rounded-full wa-accent-bg flex items-center justify-center shrink-0 shadow-sm" title="Send">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- CHAT INFO DRAWER (Overlay panel on right) -->
-      <div id="chat-info-drawer" class="hidden absolute inset-y-0 right-0 z-[130] w-full sm:w-[320px] wa-panel border-l wa-border shadow-2xl flex flex-col">
+      <!-- CHAT INFO DRAWER -->
+      <div id="chat-info-drawer" class="hidden absolute inset-y-0 right-0 z-[130] w-full sm:w-[325px] wa-panel border-l wa-border shadow-2xl flex flex-col">
         <div class="px-4 py-3 wa-header border-b flex items-center justify-between">
           <h4 class="font-bold text-sm">Chat Info</h4>
           <button type="button" data-close-modal="chat-info-drawer" class="w-8 h-8 rounded-full wa-hover font-bold">✕</button>
         </div>
         <div class="flex-1 overflow-y-auto p-4 space-y-4">
           <div class="text-center">
-            <div id="info-drawer-avatar" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-2">🙂</div>
+            <div id="info-drawer-avatar" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-2 text-white shadow">🙂</div>
             <h4 id="info-drawer-name" class="font-black text-base"></h4>
             <p id="info-drawer-sub" class="text-xs wa-muted font-mono"></p>
           </div>
@@ -682,7 +749,7 @@
             <button id="info-archive-btn" type="button" class="py-2 rounded-xl wa-card border wa-border font-semibold">📥 Archive</button>
           </div>
           <label class="flex items-center justify-between text-xs font-semibold p-2.5 rounded-xl wa-card border wa-border">
-            <span>⏱ Disappearing</span>
+            <span>Disappearing</span>
             <select id="info-disappear-select" class="wa-input border rounded-lg px-2 py-1 text-xs">
               <option value="0">Off</option>
               <option value="86400">24 hours</option>
@@ -699,95 +766,105 @@
             <div id="info-shared-grid" class="grid grid-cols-3 gap-1.5"></div>
           </div>
           <div class="space-y-2 pt-2 border-t wa-border text-xs">
-            <button id="info-export-btn" type="button" class="w-full py-2.5 rounded-xl wa-accent-soft font-bold">⬇ Export Chat JSON</button>
-            <button id="info-clear-chat-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500/15 text-amber-400 font-bold">🧹 Clear Messages</button>
-            <button id="info-block-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-400 font-bold">🚫 Block User</button>
+            <button id="info-export-btn" type="button" class="w-full py-2.5 rounded-xl wa-accent-soft font-bold">Export Chat JSON</button>
+            <button id="info-clear-chat-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-100 text-amber-800 font-bold">Clear Messages</button>
+            <button id="info-block-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold">Block User</button>
           </div>
         </div>
       </div>
     </main>
 
-    <!-- MOBILE BOTTOM TAB BAR -->
+    <!-- MOBILE BOTTOM TAB BAR (Sharp SVG Icons) -->
     <nav id="wa-mobile-nav" class="md:hidden h-14 wa-header border-t flex items-center justify-around shrink-0 text-[10px] wa-muted">
-      <button type="button" data-wa-tab="chats" class="mob-tab-btn active flex flex-col items-center gap-0.5"><span class="text-base">💬</span>Chats</button>
-      <button type="button" data-wa-tab="status" class="mob-tab-btn flex flex-col items-center gap-0.5"><span class="text-base">🟢</span>Status</button>
-      <button type="button" data-wa-tab="broadcasts" class="mob-tab-btn flex flex-col items-center gap-0.5"><span class="text-base">📢</span>Broadcast</button>
-      <button type="button" data-wa-tab="reels" class="mob-tab-btn flex flex-col items-center gap-0.5"><span class="text-base">🎬</span>Reels</button>
-      <button type="button" data-wa-tab="calls" class="mob-tab-btn flex flex-col items-center gap-0.5"><span class="text-base">📞</span>Calls</button>
-      <button type="button" data-wa-tab="settings" class="mob-tab-btn flex flex-col items-center gap-0.5"><span class="text-base">⚙️</span>Theme</button>
+      <button type="button" data-wa-tab="chats" class="mob-tab-btn relative active flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span id="mob-unread-badge" class="hidden absolute -top-1 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#25d366] text-white text-[9px] font-black flex items-center justify-center">0</span>
+        Chats
+      </button>
+      <button type="button" data-wa-tab="status" class="mob-tab-btn flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3"/></svg>Status
+      </button>
+      <button type="button" data-wa-tab="broadcasts" class="mob-tab-btn flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>Broadcast
+      </button>
+      <button type="button" data-wa-tab="reels" class="mob-tab-btn flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M2 8h20"/><polygon points="10 12 16 15 10 18 10 12" fill="currentColor" stroke="none"/></svg>Reels
+      </button>
+      <button type="button" data-wa-tab="calls" class="mob-tab-btn flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Calls
+      </button>
+      <button type="button" data-wa-tab="settings" class="mob-tab-btn flex flex-col items-center gap-0.5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
+      </button>
     </nav>
   </div>
 
-  <!-- CHAT MODALS -->
-  <!-- New DM / Group / Channel / Invite -->
-  <div id="new-chat-modal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">New Chat, Group or Channel</h3><button type="button" data-close-modal="new-chat-modal" class="w-8 h-8 rounded-full bg-slate-800">✕</button></div>
+  <!-- CHAT MODALS (Crisp Light Theme) -->
+  <div id="new-chat-modal" class="hidden fixed inset-0 z-[165] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">New Chat, Group or Channel</h3><button type="button" data-close-modal="new-chat-modal" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold">✕</button></div>
       <form id="new-dm-form" class="space-y-2">
-        <p class="text-xs font-bold uppercase text-emerald-400">1-on-1 Direct Message</p>
-        <input id="new-dm-id-input" type="text" required placeholder="HP-XXXX-XXXX, Email, or +91 Mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-emerald-500" />
-        <p id="new-dm-error" class="hidden text-xs text-rose-400"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Start DM</button>
+        <p class="text-xs font-bold uppercase text-[#008069]">1-on-1 Direct Message</p>
+        <input id="new-dm-id-input" type="text" required placeholder="HP-XXXX-XXXX, Email, or +91 Mobile" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-sm outline-none focus:border-[#008069]" />
+        <p id="new-dm-error" class="hidden text-xs text-rose-600 font-semibold"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#008069] hover:bg-[#017561] text-white font-bold text-sm">Start DM</button>
       </form>
-      <form id="new-group-form" class="space-y-2 pt-4 border-t border-slate-800">
-        <p class="text-xs font-bold uppercase text-indigo-400">Create Group or Channel</p>
+      <form id="new-group-form" class="space-y-2 pt-4 border-t border-[#e9edef]">
+        <p class="text-xs font-bold uppercase text-indigo-600">Create Group or Channel</p>
         <div class="flex gap-2">
-          <input id="new-group-emoji-input" type="text" value="👥" maxlength="4" class="w-12 px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-center" />
-          <input id="new-group-name-input" type="text" required placeholder="Group / Channel Name" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input id="new-group-emoji-input" type="text" value="👥" maxlength="4" class="w-12 px-2 py-2 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-center" />
+          <input id="new-group-name-input" type="text" required placeholder="Group / Channel Name" class="flex-1 px-3 py-2 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-sm" />
         </div>
-        <input id="new-group-desc-input" type="text" placeholder="Description (optional)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-        <textarea id="new-group-members-input" rows="2" placeholder="Members: HP-ID, email, or phone (comma separated)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"></textarea>
-        <label class="flex items-center gap-2 text-xs text-slate-300"><input id="new-group-is-channel" type="checkbox" class="accent-indigo-500" /> Make Announcement Channel (only admins post)</label>
-        <p id="new-group-error" class="hidden text-xs text-rose-400"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">Create</button>
+        <input id="new-group-desc-input" type="text" placeholder="Description (optional)" class="w-full px-3 py-2 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-xs" />
+        <textarea id="new-group-members-input" rows="2" placeholder="Members: HP-ID, email, or phone (comma separated)" class="w-full px-3 py-2 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-xs"></textarea>
+        <label class="flex items-center gap-2 text-xs text-[#54656f]"><input id="new-group-is-channel" type="checkbox" class="accent-indigo-600" /> Make Announcement Channel (only admins post)</label>
+        <p id="new-group-error" class="hidden text-xs text-rose-600 font-semibold"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Create</button>
       </form>
-      <form id="join-invite-form" class="flex gap-2 pt-3 border-t border-slate-800">
-        <input id="join-invite-input" type="text" placeholder="Lookup invite GRP-XXXX-XXXX" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs uppercase" />
-        <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold">Find</button>
+      <form id="join-invite-form" class="flex gap-2 pt-3 border-t border-[#e9edef]">
+        <input id="join-invite-input" type="text" placeholder="Lookup invite GRP-XXXX-XXXX" class="flex-1 px-3 py-2 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] font-mono text-xs uppercase" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#e9edef] text-[#111b21] text-xs font-bold">Find</button>
       </form>
     </div>
   </div>
 
-  <!-- Rich Attach Modal (Poll / Location / Contact / Prank Card) -->
-  <div id="rich-attach-modal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between"><h3 class="font-extrabold">Share in Chat</h3><button type="button" data-close-modal="rich-attach-modal" class="w-8 h-8 rounded-full bg-slate-800">✕</button></div>
+  <div id="rich-attach-modal" class="hidden fixed inset-0 z-[165] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between"><h3 class="font-extrabold">Share in Chat</h3><button type="button" data-close-modal="rich-attach-modal" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold">✕</button></div>
       <div class="grid grid-cols-2 gap-2">
-        <button id="send-location-btn" type="button" class="py-3 rounded-2xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">📍 Send Location</button>
-        <button id="send-my-contact-btn" type="button" class="py-3 rounded-2xl bg-sky-600/20 border border-sky-500/30 text-sky-300 text-xs font-bold">👤 My Contact Card</button>
+        <button id="send-location-btn" type="button" class="py-3 rounded-2xl bg-[#e7f8f3] border border-[#00a884]/30 text-[#008069] text-xs font-bold">Location Pin</button>
+        <button id="send-my-contact-btn" type="button" class="py-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold">My Contact Card</button>
       </div>
-      <form id="create-poll-form" class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-        <p class="text-xs font-bold text-indigo-300">📊 Create Interactive Poll</p>
-        <input id="poll-question-input" type="text" required placeholder="Ask a question..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
-        <textarea id="poll-options-input" rows="3" required placeholder="One option per line (min 2)&#10;Pizza&#10;Biryani&#10;Momos" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs"></textarea>
-        <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-xs font-bold">Send Poll</button>
+      <form id="create-poll-form" class="p-3.5 rounded-2xl bg-[#f0f2f5] border border-[#e9edef] space-y-2">
+        <p class="text-xs font-bold text-indigo-700">Create Interactive Poll</p>
+        <input id="poll-question-input" type="text" required placeholder="Ask a question..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#d9dee2] text-xs" />
+        <textarea id="poll-options-input" rows="3" required placeholder="One option per line (min 2)&#10;Pizza&#10;Biryani&#10;Momos" class="w-full px-3 py-2 rounded-xl bg-white border border-[#d9dee2] text-xs"></textarea>
+        <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Send Poll</button>
       </form>
-      <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-        <p class="text-xs font-bold text-orange-300">🎉 Send Harmless In-Chat Prank Card</p>
+      <div class="p-3.5 rounded-2xl bg-[#f0f2f5] border border-[#e9edef] space-y-2">
+        <p class="text-xs font-bold text-orange-700">Send Harmless In-Chat Prank Card</p>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-prank-id="confetti" data-prank-title="Open Surprise!" class="send-prank-card-btn py-2 rounded-xl bg-orange-500/20 text-orange-200 text-[11px] font-bold">🎊 Confetti</button>
-          <button type="button" data-prank-id="battery-freeze" data-prank-title="Check Photo Now!" class="send-prank-card-btn py-2 rounded-xl bg-rose-500/20 text-rose-200 text-[11px] font-bold">🪫 1% Freeze</button>
-          <button type="button" data-prank-id="runaway-button" data-prank-title="Claim Free ₹10k!" class="send-prank-card-btn py-2 rounded-xl bg-purple-500/20 text-purple-200 text-[11px] font-bold">🎁 Dodge Btn</button>
+          <button type="button" data-prank-id="confetti" data-prank-title="Open Surprise!" class="send-prank-card-btn py-2 rounded-xl bg-orange-100 text-orange-800 text-[11px] font-bold">Confetti</button>
+          <button type="button" data-prank-id="battery-freeze" data-prank-title="Check Photo Now!" class="send-prank-card-btn py-2 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold">1% Freeze</button>
+          <button type="button" data-prank-id="runaway-button" data-prank-title="Claim Free ₹10k!" class="send-prank-card-btn py-2 rounded-xl bg-purple-100 text-purple-700 text-[11px] font-bold">Dodge Btn</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Create Status Modal -->
-  <div id="create-status-modal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between"><h3 class="font-bold">New 24h Status</h3><button type="button" data-close-modal="create-status-modal" class="w-8 h-8 rounded-full bg-slate-800">✕</button></div>
-      <div id="status-text-preview" class="h-32 rounded-2xl flex items-center justify-center p-4 text-center text-white font-bold" style="background:linear-gradient(135deg,#00a884,#0284c7)">Preview your status</div>
+  <div id="create-status-modal" class="hidden fixed inset-0 z-[165] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between"><h3 class="font-bold">New 24h Status</h3><button type="button" data-close-modal="create-status-modal" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold">✕</button></div>
+      <div id="status-text-preview" class="h-32 rounded-2xl flex items-center justify-center p-4 text-center text-white font-bold shadow-inner" style="background:linear-gradient(135deg,#00a884,#0284c7)">Preview your status</div>
       <div id="status-gradient-picker" class="flex gap-2 justify-center"></div>
       <form id="create-status-form" class="space-y-2.5">
-        <input id="status-text-input" type="text" maxlength="160" placeholder="What's on your mind?" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
-        <label class="block text-center py-2 rounded-xl bg-slate-800 text-xs font-bold cursor-pointer">📷 Or Upload Photo<input id="status-photo-input" type="file" accept="image/*" class="sr-only" /></label>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">Post Status</button>
+        <input id="status-text-input" type="text" maxlength="160" placeholder="What's on your mind?" class="w-full px-3 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-sm outline-none focus:border-[#008069]" />
+        <label class="block text-center py-2 rounded-xl bg-[#f0f2f5] text-[#111b21] text-xs font-bold cursor-pointer">Or Upload Photo<input id="status-photo-input" type="file" accept="image/*" class="sr-only" /></label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#008069] text-white font-bold text-sm">Post Status</button>
       </form>
     </div>
   </div>
 
-  <!-- Status Viewer Modal -->
   <div id="status-viewer-modal" class="hidden fixed inset-0 z-[185] bg-black flex flex-col p-4">
     <div class="w-full max-w-md mx-auto h-1 bg-white/25 rounded-full overflow-hidden mb-3"><div id="status-progress-bar" class="h-full bg-white"></div></div>
     <div class="w-full max-w-md mx-auto flex items-center justify-between text-white mb-2">
@@ -801,30 +878,27 @@
     <div id="status-viewer-stage" class="relative w-full max-w-md mx-auto flex-1 rounded-3xl flex items-center justify-center overflow-hidden"></div>
   </div>
 
-  <!-- Create Broadcast List Modal -->
-  <div id="create-broadcast-modal" class="hidden fixed inset-0 z-[165] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3"><h3 class="font-bold">New Broadcast List</h3><button type="button" data-close-modal="create-broadcast-modal" class="w-8 h-8 rounded-full bg-slate-800">✕</button></div>
+  <div id="create-broadcast-modal" class="hidden fixed inset-0 z-[165] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3"><h3 class="font-bold">New Broadcast List</h3><button type="button" data-close-modal="create-broadcast-modal" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold">✕</button></div>
       <form id="create-broadcast-form" class="space-y-3">
-        <input id="bc-name-input" type="text" required placeholder="List name (e.g. Close Friends)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
-        <textarea id="bc-recipients-input" rows="3" required placeholder="Recipients (HP-ID, Email, or +91 Mobile, separated by commas)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"></textarea>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">Create Broadcast List</button>
+        <input id="bc-name-input" type="text" required placeholder="List name (e.g. Close Friends)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-sm" />
+        <textarea id="bc-recipients-input" rows="3" required placeholder="Recipients (HP-ID, Email, or +91 Mobile, separated by commas)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f0f2f5] border border-[#d9dee2] text-xs"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#008069] text-white font-bold text-sm">Create Broadcast List</button>
       </form>
     </div>
   </div>
 
-  <!-- Forward Modal -->
-  <div id="forward-modal" class="hidden fixed inset-0 z-[170] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-xs w-full p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Forward To...</h3><button type="button" data-close-modal="forward-modal" class="w-7 h-7 rounded-full bg-slate-800 text-xs">✕</button></div>
+  <div id="forward-modal" class="hidden fixed inset-0 z-[170] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-xs w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-sm">Forward To...</h3><button type="button" data-close-modal="forward-modal" class="w-7 h-7 rounded-full bg-[#f0f2f5] text-xs font-bold">✕</button></div>
       <div id="forward-rooms-list" class="max-h-64 overflow-y-auto space-y-1"></div>
     </div>
   </div>
 
-  <!-- Watch Together Modal -->
   <div id="watch-together-modal" class="hidden fixed inset-0 z-[185] bg-black/95 flex flex-col items-center justify-between p-4">
     <div class="w-full max-w-md flex items-center justify-between text-white">
-      <span id="watch-together-title" class="font-bold text-sm">🍿 Watch Together</span>
+      <span id="watch-together-title" class="font-bold text-sm">Watch Together</span>
       <button id="watch-together-close" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 text-xs font-bold">Close</button>
     </div>
     <div class="relative w-full max-w-[380px] flex-1 max-h-[75vh] my-3">
@@ -840,15 +914,16 @@
     </div>
   </div>
 
-  <!-- Incoming & Active WebRTC Call Modals -->
-  <div id="incoming-call-modal" class="hidden fixed inset-0 z-[190] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-emerald-500/40 text-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
-      <div class="w-20 h-20 rounded-full bg-emerald-600/30 mx-auto flex items-center justify-center text-4xl call-ring-pulse mb-4">📞</div>
+  <div id="incoming-call-modal" class="hidden fixed inset-0 z-[190] bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
+      <div class="w-20 h-20 rounded-full bg-[#e7f8f3] text-[#008069] mx-auto flex items-center justify-center call-ring-pulse mb-4">
+        <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </div>
       <h3 id="incoming-call-name" class="text-xl font-black">Caller</h3>
-      <p id="incoming-call-type" class="text-xs text-emerald-300 mt-1">Incoming Call</p>
+      <p id="incoming-call-type" class="text-xs text-[#008069] font-semibold mt-1">Incoming Call</p>
       <div class="flex justify-center gap-4 mt-6">
-        <button id="incoming-call-decline" type="button" class="px-5 py-3 rounded-full bg-rose-600 font-bold text-sm">Decline</button>
-        <button id="incoming-call-accept" type="button" class="px-5 py-3 rounded-full bg-emerald-600 font-bold text-sm">Accept</button>
+        <button id="incoming-call-decline" type="button" class="px-5 py-3 rounded-full bg-rose-600 text-white font-bold text-sm">Decline</button>
+        <button id="incoming-call-accept" type="button" class="px-5 py-3 rounded-full bg-[#008069] text-white font-bold text-sm">Accept</button>
       </div>
     </div>
   </div>
@@ -860,43 +935,42 @@
       <video id="call-local-video" autoplay muted playsinline class="absolute bottom-3 right-3 w-28 h-36 rounded-2xl object-cover border-2 border-white/30 bg-black"></video>
     </div>
     <div class="flex items-center gap-3">
-      <button id="active-call-mute" type="button" class="px-4 py-2.5 rounded-full bg-slate-800 text-xs font-bold">🎙️ Mute</button>
-      <button id="active-call-cam" type="button" class="px-4 py-2.5 rounded-full bg-slate-800 text-xs font-bold">📹 Cam</button>
+      <button id="active-call-mute" type="button" class="px-4 py-2.5 rounded-full bg-slate-800 text-xs font-bold">Mute</button>
+      <button id="active-call-cam" type="button" class="px-4 py-2.5 rounded-full bg-slate-800 text-xs font-bold">Camera</button>
       <button id="active-call-hangup" type="button" class="px-6 py-2.5 rounded-full bg-rose-600 text-xs font-bold">End Call</button>
     </div>
   </div>
 
-  <!-- Recovery Code / Profile Modal -->
-  <div id="recovery-code-modal" class="hidden fixed inset-0 z-[175] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-emerald-500/30 text-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Your Account &amp; Recovery Key</h3><button type="button" data-close-modal="recovery-code-modal" class="w-8 h-8 rounded-full bg-slate-800">✕</button></div>
-      <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
-        <div><p class="text-[10px] uppercase text-slate-400 font-bold">Unique ID (Share with friends)</p><span id="recovery-uid-display" class="font-mono text-base font-bold text-emerald-400"></span></div>
-        <button id="recovery-copy-id-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Copy</button>
+  <div id="recovery-code-modal" class="hidden fixed inset-0 z-[175] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Your Account &amp; Recovery Key</h3><button type="button" data-close-modal="recovery-code-modal" class="w-8 h-8 rounded-full bg-[#f0f2f5] font-bold">✕</button></div>
+      <div class="p-3 rounded-2xl bg-[#e7f8f3] border border-[#00a884]/25 flex items-center justify-between gap-2">
+        <div><p class="text-[10px] uppercase text-[#008069] font-bold">Unique ID (Share with friends)</p><span id="recovery-uid-display" class="font-mono text-base font-bold text-[#008069]"></span></div>
+        <button id="recovery-copy-id-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#008069] text-white text-xs font-bold">Copy</button>
       </div>
       <div class="grid grid-cols-2 gap-2 text-xs">
-        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 truncate"><p class="text-[10px] text-slate-400">Email</p><span id="recovery-email-display"></span></div>
-        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 truncate"><p class="text-[10px] text-slate-400">Mobile</p><span id="recovery-phone-display"></span></div>
+        <div class="p-2.5 rounded-xl bg-[#f0f2f5] border border-[#e9edef] truncate"><p class="text-[10px] text-[#667781]">Email</p><span id="recovery-email-display"></span></div>
+        <div class="p-2.5 rounded-xl bg-[#f0f2f5] border border-[#e9edef] truncate"><p class="text-[10px] text-[#667781]">Mobile</p><span id="recovery-phone-display"></span></div>
       </div>
-      <div class="p-3 rounded-2xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between gap-2">
-        <div class="min-w-0"><p class="text-[10px] uppercase text-rose-300 font-bold">Secret Login Key / Password (Keep Private)</p><span id="recovery-code-display" class="font-mono text-xs font-bold text-amber-200 break-all"></span></div>
-        <button id="recovery-copy-code-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 text-xs font-bold shrink-0">Copy</button>
+      <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+        <div class="min-w-0"><p class="text-[10px] uppercase text-amber-700 font-bold">Secret Login Key / Password (Private)</p><span id="recovery-code-display" class="font-mono text-xs font-bold text-amber-900 break-all"></span></div>
+        <button id="recovery-copy-code-btn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold shrink-0">Copy</button>
       </div>
     </div>
   </div>
 
-  <!-- Safety Number Modal -->
-  <div id="safety-number-modal" class="hidden fixed inset-0 z-[175] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 text-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
-      <div class="text-4xl mb-2">🛡️</div>
+  <div id="safety-number-modal" class="hidden fixed inset-0 z-[175] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-[#e9edef] text-[#111b21] rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#e7f8f3] text-[#008069] flex items-center justify-center mb-3">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
       <h3 class="text-lg font-extrabold">Verify Encryption</h3>
-      <p class="text-xs text-slate-400 mt-1">Compare with <strong id="safety-peer-name" class="text-white"></strong>:</p>
-      <div id="safety-number-display" class="mt-4 p-4 rounded-2xl bg-slate-950 border border-emerald-500/30 font-mono text-base font-bold text-emerald-300 tracking-widest"></div>
-      <button type="button" data-close-modal="safety-number-modal" class="mt-5 w-full py-2.5 rounded-xl bg-slate-800 text-sm font-bold">Done</button>
+      <p class="text-xs text-[#667781] mt-1">Compare with <strong id="safety-peer-name" class="text-[#111b21]"></strong>:</p>
+      <div id="safety-number-display" class="mt-4 p-4 rounded-2xl bg-[#f0f2f5] border border-[#d9dee2] font-mono text-base font-bold text-[#008069] tracking-widest"></div>
+      <button type="button" data-close-modal="safety-number-modal" class="mt-5 w-full py-2.5 rounded-xl bg-[#008069] text-white text-sm font-bold">Done</button>
     </div>
   </div>
 
-  <!-- Reels Theater Modal -->
   <div id="reel-theater-modal" class="hidden fixed inset-0 z-[180] bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4">
     <div class="w-full max-w-md flex items-center justify-between text-white">
       <span id="reel-theater-label" class="text-sm font-bold">Reels</span>
@@ -912,17 +986,18 @@
     </div>
   </div>
 
-  <!-- Chat Image Lightbox -->
   <div id="chat-lightbox-modal" class="hidden fixed inset-0 z-[185] bg-black/95 flex flex-col p-4">
     <div class="flex items-center justify-between text-white mb-3">
       <span id="chat-lightbox-name" class="text-sm font-semibold truncate"></span>
       <div class="flex gap-2">
-        <a id="chat-lightbox-dl" href="#" download class="px-3 py-1.5 rounded-xl bg-emerald-600 text-xs font-bold">Download</a>
+        <a id="chat-lightbox-dl" href="#" download class="px-3 py-1.5 rounded-xl bg-[#008069] text-xs font-bold">Download</a>
         <button id="chat-lightbox-close" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Close</button>
       </div>
     </div>
     <div class="flex-1 flex items-center justify-center min-h-0"><img id="chat-lightbox-img" src="" alt="" class="max-h-full max-w-full rounded-xl object-contain" /></div>
   </div>
+
+
 
   <!-- ========================================================= -->
   <!-- VIEW 4: LEGACY v1 MEDIA VAULT VIEWER (Preserved!)         -->

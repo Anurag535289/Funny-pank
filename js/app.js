@@ -93,8 +93,11 @@
       document.body.className = 'bg-amber-50 text-slate-900 min-h-screen overflow-x-hidden';
       document.title = 'PrankSite - Ultimate Fun Zone';
     } else if (viewName === 'chat') {
-      document.body.className = 'bg-[#0b141a] text-[#e9edef] min-h-screen overflow-hidden';
+      document.body.className = 'bg-[#efeae2] text-[#111b21] min-h-screen overflow-hidden';
       document.title = 'Private Notes';
+    } else if (viewName === 'portal') {
+      document.body.className = 'bg-[#f0f2f5] text-[#111b21] min-h-screen overflow-x-hidden';
+      document.title = 'Sign In';
     } else {
       document.body.className = 'bg-slate-950 text-slate-100 min-h-screen overflow-x-hidden';
       document.title = viewName === 'admin' ? 'Site Console' : 'Access Portal';
@@ -236,8 +239,8 @@
         const mode = btn.dataset.mode;
         document.querySelectorAll('.portal-auth-tab').forEach((x) => {
           x.className = x.dataset.mode === mode
-            ? 'portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
-            : 'portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+            ? 'portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold bg-[#008069] text-white shadow-sm transition'
+            : 'portal-auth-tab flex-1 py-2 rounded-xl text-xs font-bold text-[#667781] hover:text-[#111b21] transition';
         });
         ['code', 'email', 'phone'].forEach((m) => {
           document.getElementById(`portal-pane-${m}`)?.classList.toggle('hidden', m !== mode);
@@ -273,6 +276,11 @@
         e.target.reset();
         await window.ChatApp.enterChatView();
       } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
+    });
+
+    document.getElementById('portal-reset-cache-btn')?.addEventListener('click', async () => {
+      await window.StorageService.clearLocalAuthCache();
+      showToast('Local browser login cache cleared! You can sign in or create a fresh cloud account now.', 'success');
     });
 
     // Load live prank config from Supabase if available

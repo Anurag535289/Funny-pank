@@ -163,12 +163,8 @@
       throw new Error('That Mobile Number is already registered. Please sign in.');
     }
 
-    // Optional Supabase Auth binding for Email+Password (best effort, never blocks free usage!)
-    let authUid = null;
-    if (cleanEmail) {
-      const authRes = await window.StorageService.authSignUpEmail(cleanEmail, finalSecret);
-      if (authRes?.ok && authRes.user?.id) authUid = authRes.user.id;
-    }
+    // Email & Phone are verified via salted SHA-256 lookup hash + PBKDF2-AES-GCM client-side E2EE (zero-cost, zero 400 errors!)
+    const authUid = null;
 
     const userId = window.E2EE.generateUserId();
     const keyPair = await window.E2EE.generateIdentityKeyPair();
@@ -193,7 +189,7 @@
       auth_hash: authHash,
       display_name: cleanName,
       avatar_emoji: avatarEmoji || '😎',
-      avatar_color: avatarColor || '#00a884',
+      avatar_color: avatarColor || '#008069',
       avatar_url: '',
       bio: 'Hey there! I am using PrankChat.',
       email_hash: emailHash,
@@ -219,7 +215,7 @@
       userId: row.user_id,
       displayName: row.display_name,
       avatarEmoji: row.avatar_emoji || '😎',
-      avatarColor: row.avatar_color || '#00a884',
+      avatarColor: row.avatar_color || '#008069',
       avatarUrl: row.avatar_url || '',
       bio: bundle.settings?.bio || row.bio || 'Hey there! I am using PrankChat.',
       email: row.email_display || '',
@@ -241,14 +237,27 @@
       deletedForMe: new Set(bundle.deletedForMe || []),
     };
     chatState.profilesCache[row.user_id] = row;
-    if (row.theme_prefs && Object.keys(row.theme_prefs).length) {
+    if (row.theme_prefs && row.theme_prefs.prefsVersion >= 2) {
       window.WAExtras.applyPrefs(row.theme_prefs);
     }
   }
 
   async function unlockByDerived(deriveInput, rawSecret) {
     const { authHash, wrapKey } = await window.E2EE.deriveFromSecret(deriveInput);
-    const row = await window.StorageService.getProfileByAuthHash(authHash);
+    let row = await window.StorageService.getProfileByAuthHash(authHash);
+    // Auto-migrate stuck pre-SQL local-only account straight into Supabase cloud!
+    if (!row && window.StorageService.isChatCloudReady()) {
+      const localRow = await window.StorageService.getLocalProfileByAuthHash(authHash);
+      if (localRow) {
+        try {
+          await window.StorageService.createProfile(localRow);
+          row = localRow;
+          window.AppUtils.showToast('Synced your previous account to the cloud!', 'success');
+        } catch {
+          row = localRow;
+        }
+      }
+    }
     if (!row) return false;
     if (row.is_suspended) throw new Error('This account has been suspended by the site admin.');
     const bundle = await window.E2EE.decryptJson(wrapKey, row.encrypted_bundle.ciphertext, row.encrypted_bundle.iv);
@@ -268,10 +277,8 @@
     const em = window.E2EE.normalizeEmail(email);
     if (!window.E2EE.isValidEmail(em)) throw new Error('Enter a valid Email ID.');
     if (!password || password.length < 6) throw new Error('Enter your password (min 6 characters).');
-    // Optional Supabase Auth sign-in
-    window.StorageService.authSignInEmail(em, password).catch(() => {});
     const ok = await unlockByDerived(`EMAIL:${em}::${password}`, password);
-    if (!ok) throw new Error('Invalid Email ID or password.');
+    if (!ok) throw new Error('No account matched that Email ID and password. Check spelling or create a new account.');
     return true;
   }
 
@@ -355,8 +362,14 @@
       if (payload?.table === 'chat_rooms') await refreshRooms();
       else if (payload?.table === 'chat_messages' && payload.new?.room_id !== chatState.activeRoomId) {
         const rid = payload.new.room_id;
-        if (chatState.roomMeta[rid] && !s.mutedRooms.has(rid)) {
+        const sender = payload.new.sender_id;
+        if (sender !== s.userId && chatState.roomMeta[rid] && !s.mutedRooms.has(rid)) {
           chatState.roomMeta[rid].unread = (chatState.roomMeta[rid].unread || 0) + 1;
+          window.WAExtras?.notifyMessage?.({
+            senderName: chatState.roomMeta[rid].name || 'New Message',
+            preview: 'Sent an encrypted message',
+            roomId: rid,
+          });
         }
         await refreshRooms();
       }
@@ -555,6 +568,8 @@
   function renderRoomsList() {
     const listEl = document.getElementById('chat-rooms-list');
     if (!listEl || !chatState.session) return;
+    const totalUnread = chatState.rooms.reduce((sum, r) => sum + (chatState.roomMeta[r.room_id]?.unread || 0), 0);
+    window.WAExtras?.updateUnreadBadges?.(totalUnread);
     const q = chatState.sidebarSearch.trim().toLowerCase();
     const filter = chatState.activeFilter;
 
